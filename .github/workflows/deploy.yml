@@ -36,7 +36,13 @@ jobs:
           package-manager-cache: false
 
       - run: npm ci --ignore-scripts
-      - run: npm audit --audit-level=moderate
+
+      # Blocks pull requests, pushes and manual runs. On the daily run the code has
+      # not changed, so a newly published advisory is shown but does not stop the
+      # deploy. Dependabot alerts cover that case.
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
+        continue-on-error: ${{ github.event_name == 'schedule' }}
 
       # The synced Markdown and images are NOT committed back to the repo. They
       # exist only inside this build. That keeps the private-to-public step in
