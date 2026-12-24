@@ -124,7 +124,7 @@ function checkFile(file) {
     } else if (marker) {
       fence = marker;
     }
-    const checked = name === 'src/content/docs/writeups/web-and-api-security/htb-strutted.md'
+    const checked = name === 'src/content/docs/writing/htb-strutted.md'
       ? line.replace(STRUTS_VERSION, '') : line;
     for (const [label, test] of RULES) {
       if (test(checked, { notion, inFence })) problems.push(`${locator}:${index + 1}  ${label}`);

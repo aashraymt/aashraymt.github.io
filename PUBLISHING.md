@@ -6,7 +6,7 @@ This is your guide to how the site gets built and how you publish to it.
 
 The site is an Astro static site hosted on GitHub Pages. Content comes from two places:
 
-1. **Repo-owned pages.** Markdown files in `src/content/docs/` that you edit and commit. Experience, projects, existing writeups, notes, and certifications live here.
+1. **Repo-owned pages.** Markdown files in `src/content/docs/` that you edit and commit. Writing, projects, reference notes, and the About page live here.
 2. **Notion posts.** Rows in one Notion database called "Site Posts". Only rows with Status set to Published are pulled in.
 
 Repository Markdown with `status: in-progress` is excluded from the generated site, navigation, and indexes. Keep private drafts outside this public repository.
@@ -36,20 +36,20 @@ In Notion, create a new full-page database named **Site Posts** with exactly the
 | Section | Select | `Post`, `Writeup`, `Note`, `Project` |
 | Category | Select | `Web & API Security`, `Active Directory`, `AI / LLM Security`, `Detection Engineering`, `Binary & Firmware` |
 | Slug | Text | Optional. The last part of the URL. Left empty, it is made from the title. |
-| Summary | Text | One sentence for cards, the feed, and search results. |
+| Summary | Text | One sentence for the Writing list and search results. |
 | Tags | Multi-select | Short tags. They are lowercased on the site. |
-| Date | Date | The publish date shown on the page. |
+| Date | Date | Used for sorting. The site shows the year and month. |
 
 Where a row ends up:
 
 | Section | URL |
 |---|---|
-| Post | `/posts/<slug>/` |
+| Post | `/writing/<slug>/` |
 | Note | `/notes/<slug>/` |
 | Project | `/projects/<slug>/` |
-| Writeup | `/writeups/<category folder>/<slug>/` |
+| Writeup | `/writing/<slug>/` |
 
-Category only matters for writeups. A writeup with no Category, or one that is not in the list above, goes to `/posts/`.
+Category sets the topic filter on the Writing page. A post with no Category, or one that is not in the list above, is listed under All only.
 
 ### 2. Create the Notion integration
 
@@ -173,9 +173,12 @@ To preview Notion posts locally, set `NOTION_TOKEN` and `NOTION_DATABASE_ID` in 
 
 ## Editing the repo-owned pages
 
-- Pages are Markdown files in `src/content/docs/`. The path is the URL: `src/content/docs/projects/evo-fuzz.md` is served at `/projects/evo-fuzz/`. A folder's `index.md` is the folder's own page.
+- Pages are Markdown files in `src/content/docs/`. The path is the URL: `src/content/docs/projects/evo-fuzz.md` is served at `/projects/evo-fuzz/`.
 - Each file starts with frontmatter: `title`, `description`, `kind`, optional `category`, `tags`, optional `date`, `order`, and `status`. Leave `source` out or set it to `repo`. The sync never touches a file unless it says `source: notion`.
 - Do not repeat the title as a heading. Body headings start at `##`.
-- Sidebar order and grouping are in `src/data/nav.ts`. New pages that are not listed there are added under their section automatically.
-- The landing page is `src/pages/index.astro`.
-- Commit and push to `main`. The push starts a build and the change is live in a few minutes.
+- `category` on a post sets its topic: `Detection`, `Web and API`, `Active Directory`, `AI security`, or `Fuzzing`.
+- Leave `date` out when you do not know it. The post then shows no date and sorts last.
+- The home page and its three selected projects are in `src/pages/index.astro`. The project order is in `src/pages/projects/index.astro`.
+- Research, Open source, and Talks are hidden until they have a page. Add the first file to `src/content/docs/research/`, `open-source/`, or `talks/` and the menu link appears.
+- If you rename or remove a page, add its old address to `src/data/redirects.mjs`.
+- Push a branch and open a pull request. Merging it into `main` starts a build, and the change is live in a few minutes.

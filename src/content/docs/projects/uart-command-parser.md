@@ -2,7 +2,6 @@
 title: "Fuzzing and Exploiting a UART Command Parser"
 description: "Four bugs planted in a small C firmware parser, fuzzed blind with libFuzzer and AFL++, one turned into a shell, then fixed and proven fixed with a fresh 60-second campaign."
 kind: project
-category: "Binary & Firmware"
 tags: [fuzzing, binary, exploitation, firmware, project]
 date: 2026-11-24
 order: 10
@@ -84,7 +83,7 @@ Why did libFuzzer stall on bug 1? Reaching `cmd_auth` only needs `AUTH x`. Growi
 
 </div>
 
-On the vulnerable build AFL++ saved 24 unique crashes in 60 seconds. One saved crash file is literally `AUTH AAAA...`, the fuzzer rediscovering bug 1 on its own. My takeaway: coverage guidance is strong for branch-structured logic and weak for size-structured bugs. Running both over one harness is not redundancy; they cover each other's blind spots. The longer version of this comparison is in [libFuzzer vs AFL++ on the same parser](/writeups/binary-and-firmware/fuzzing-uart-parser/).
+On the vulnerable build AFL++ saved 24 unique crashes in 60 seconds. One saved crash file is literally `AUTH AAAA...`, the fuzzer rediscovering bug 1 on its own. My takeaway: coverage guidance is strong for branch-structured logic and weak for size-structured bugs. Running both over one harness is not redundancy; they cover each other's blind spots. The longer version of this comparison is in [libFuzzer vs AFL++ on the same parser](/writing/fuzzing-uart-parser/).
 
 ## Turning one bug into a shell
 

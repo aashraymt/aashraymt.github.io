@@ -3,6 +3,7 @@ title: "Active Directory Home Lab"
 description: "An Active Directory domain built from scratch in VirtualBox: a Windows Server 2019 domain controller with DNS, DHCP, and NAT, plus a joined client."
 kind: project
 tags: [active-directory, project]
+date: 2025-06-01
 order: 70
 status: published
 source: repo
@@ -12,7 +13,7 @@ A working Active Directory domain built from scratch in VirtualBox: a Windows Se
 
 ## Why I built it
 
-I kept reading about AD attacks (Kerberos, lateral movement, domain trusts) without having a domain of my own to try them against or even to break. Before I could attack one, I wanted to stand one up and understand the moving parts: what the domain controller actually serves, how a client finds it, and how enterprises provision users at scale instead of by hand. This lab is the foundation the [Red Team Simulation Lab](/projects/red-team-simulation-lab/) builds on.
+I kept reading about AD attacks (Kerberos, lateral movement, domain trusts) without having a domain of my own to try them against or even to break. Before I could attack one, I wanted to stand one up and understand the moving parts: what the domain controller actually serves, how a client finds it, and how enterprises provision users at scale instead of by hand. This lab is the foundation the [Red Team Simulation Lab](/writing/forest-compromise-lab/) builds on.
 
 ## What I built
 

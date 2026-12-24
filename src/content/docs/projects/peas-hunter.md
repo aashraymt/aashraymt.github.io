@@ -3,6 +3,7 @@ title: "PEAS-Hunter"
 description: "A Bash script that reads LinPEAS or WinPEAS output and pulls out the lines that look like secrets: AWS tokens, API keys, SSH keys, passwords."
 kind: project
 tags: [bash, project]
+date: 2025-10-01
 order: 80
 status: published
 source: repo

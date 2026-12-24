@@ -9,7 +9,7 @@ status: published
 source: repo
 ---
 
-Study notes I keep while working through LLM attack labs on HTB Academy and PortSwigger Web Security Academy. They are a map of where LLM applications tend to break and what I would check first. The lab writeups that back these notes are in [AI and LLM security](/writeups/ai-llm-security/).
+Study notes I keep while working through LLM attack labs on HTB Academy and PortSwigger Web Security Academy. They are a map of where LLM applications tend to break and what I would check first. The lab writeups that back these notes are in [AI and LLM security](/writing/#ai-security).
 
 ## The core problem: excessive agency
 

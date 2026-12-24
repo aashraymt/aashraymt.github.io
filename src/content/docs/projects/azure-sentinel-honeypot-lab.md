@@ -3,6 +3,7 @@ title: "Azure Sentinel Honeypot Lab"
 description: "A deliberately exposed Windows VM on Azure, with its failed-logon events flowing into Microsoft Sentinel, enriched with geolocation and plotted on a live attack map."
 kind: project
 tags: [cloud, detection, azure, project]
+date: 2025-09-01
 order: 60
 status: published
 source: repo

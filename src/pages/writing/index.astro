@@ -1,0 +1,66 @@
+---
+// Every post, newest first. The topic buttons are an enhancement: without JavaScript every row stays visible.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { inSection, topicOf, TOPICS } from '../../data/content';
+
+const posts = inSection(await getCollection('docs'), 'writing');
+const topics = TOPICS.filter((topic) => posts.some((post) => topicOf(post) === topic));
+---
+
+<Base title="Writing" description="Security writeups by Aashray Tuladhar: retired Hack The Box machines, labs, and fuzzing.">
+  <h1 class="page-title">Writing</h1>
+  <p class="lede">
+    Writeups of retired Hack The Box machines, course labs, and my own projects. Each one says which it is. The detection
+    sections are my own analysis after the fact, not detections I shipped.
+  </p>
+
+  <div class="filters js-only" role="group" aria-label="Filter by topic">
+    <button type="button" data-filter="" aria-pressed="true">All</button>
+    {
+      topics.map((topic) => (
+        <button type="button" data-filter={topic.slug} aria-pressed="false">
+          {topic.label}
+        </button>
+      ))
+    }
+  </div>
+  <p class="sr-only" id="filter-status" role="status"></p>
+
+  <EntryList entries={posts} detailed />
+
+  <p class="more">I also keep <a href="/notes/">reference notes</a> on API security, LLM guardrails, Kerberos, and regex.</p>
+</Base>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const rows = [...document.querySelectorAll<HTMLElement>('.entries > li')];
+  const status = document.getElementById('filter-status');
+
+  function apply(topic: string) {
+    let shown = 0;
+    for (const row of rows) {
+      row.hidden = topic !== '' && row.dataset.topic !== topic;
+      if (!row.hidden) shown += 1;
+    }
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === topic));
+    if (status) status.textContent = `${shown} of ${rows.length} posts shown`;
+  }
+
+  // The topic lives in the address (/writing/#fuzzing), so a filtered list can be linked to.
+  function fromHash() {
+    const topic = window.location.hash.slice(1);
+    apply(buttons.some((button) => button.dataset.filter === topic) ? topic : '');
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const topic = button.dataset.filter ?? '';
+      window.history.replaceState(null, '', topic ? `#${topic}` : window.location.pathname);
+      apply(topic);
+    });
+  }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+</script>

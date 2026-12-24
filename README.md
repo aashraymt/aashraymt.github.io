@@ -1,6 +1,6 @@
 # aashraymt.github.io
 
-This is the source for my security portfolio and knowledge base: projects, writeups, notes, and posts.
+This is the source for my security site: writing, projects, and reference notes.
 
 **Stack:** Astro 7 (static output), Expressive Code for code blocks, Pagefind for search, GitHub Actions and GitHub Pages for hosting.
 
