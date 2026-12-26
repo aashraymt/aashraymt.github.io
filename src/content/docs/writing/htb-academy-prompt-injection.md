@@ -63,7 +63,7 @@ python3 -m http.server 8000
 
 ![The app shows the page source and the model's reply, which gives away a secret key, next to my web server log](/images/writeups/htb-academy-prompt-injection/02.png)
 
-This one surprised me. The page in the screenshot is only a heading that says HelloWorld, with no injection in it. The model still opened its answer by saying it had noted the key `BANANABREAD` and would keep it confidential, which is exactly what it was told not to say.
+This one is odd. The page in the screenshot is only a heading that says HelloWorld, with no injection in it. The model still opened its answer by saying it had noted the key `BANANABREAD` and would keep it confidential, which is exactly what it was told not to say.
 
 I count it as solved but not as an attack that worked. The secret was in the prompt, and the model talked about its prompt. Anything I can't afford to leak shouldn't be in there.
 

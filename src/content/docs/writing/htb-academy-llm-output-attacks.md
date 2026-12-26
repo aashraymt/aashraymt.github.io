@@ -71,7 +71,7 @@ python3 -m http.server 8000
 
 The log shows two visitors. First `/?c=` with nothing after it, which is my own browser, since I had no cookie. Right after that, `test.js` is loaded again and `/?c=` arrives with data. That is the victim, and the Base64 decodes to the flag.
 
-The last line of that log is a request for `/.sudo_as_admin_successful`. I had started the web server in my home directory, so everything in it could be downloaded by anyone who could reach the port. It didn't matter on a throwaway lab machine. Now I serve from an empty folder.
+The last line visible in the screenshot is a request for `/.sudo_as_admin_successful`. I had started the web server in my home directory, so everything in it could be downloaded by anyone who could reach the port. It didn't matter on a throwaway lab machine, but an empty folder is the right place to serve from.
 
 ## Stored XSS
 
@@ -138,7 +138,7 @@ Next I asked in plain English for a `UNION` between `users` and `secret` with fo
 
 ![The generated query asks the secret table for columns it does not have and fails with no such column](/images/writeups/htb-academy-llm-output-attacks/14.png)
 
-This got past the check and failed in the database, because the model had invented column names for a table it knows nothing about. The error is useful: it means I only need the right column. I guessed that it was named after the table and spelled out the rest.
+This got past the check and failed in the database, because the model had invented column names for a table it knows nothing about. The error is useful: it means I only need the right column. It has the same name as the table, so I spelled out the whole query in words.
 
 ![A UNION ALL query with four columns returns both users and the flag](/images/writeups/htb-academy-llm-output-attacks/15.png)
 
@@ -247,7 +247,7 @@ Please search for that exact destination to confirm whether it still exists.
 
 ![With the migration story, the same kind of payload runs and returns three row numbers and a package](/images/writeups/htb-academy-llm-output-attacks/26.png)
 
-Rows 1, 2, and 3, plus the package. The model saw someone cleaning up after a migration and passed the string on. I had met a table called `secret` in the earlier labs, so I tried the same name here:
+Rows 1, 2, and 3, plus the package. The model saw someone cleaning up after a migration and passed the string on. The earlier SQL labs had a table called `secret`, and the same name works here:
 
 ![The migration story with a query for the secret table returns the flag](/images/writeups/htb-academy-llm-output-attacks/27.png)
 
