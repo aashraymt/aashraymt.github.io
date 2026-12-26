@@ -67,6 +67,7 @@ const shellData = JSON.stringify({
   <div data-pagefind-body>
     <section class="intro">
       <h1>{site.title}</h1>
+      <p class="role">Detection engineering and offensive security</p>
       <p>
         I'm a cybersecurity student at the University of Cincinnati, class of 2027. I like breaking things and then
         writing the detection that catches it.
@@ -145,19 +146,18 @@ const shellData = JSON.stringify({
           entry={uart}
         >
           <Fragment slot="text">
-            I planted four memory bugs in a C firmware parser and ran two fuzzers at it with the same seeds. They disagreed. I turned one bug into a shell, fixed all four, and ran the same 60-second campaign again: <b>24 unique crashes before, 0 after</b>.
+            I planted four memory bugs in a C firmware parser, turned one into a shell, and fixed them all: <b>24 unique crashes in 60 seconds before, 0 after</b>. On this target libFuzzer never triggered the stack overflow. I <a href="/writing/fuzzing-uart-parser/">traced that</a> to an input length limit that resets in fork mode.
           </Fragment>
           <table class="mini">
-            <caption class="sr-only">Which fuzzer found which bug</caption>
+            <caption class="sr-only">Trials out of 10 in which each fuzzer triggered each bug</caption>
             <thead>
-              <tr><th scope="col">Bug</th><th scope="col">libFuzzer</th><th scope="col">AFL++</th></tr>
+              <tr><th scope="col">Triggered in 10 trials</th><th scope="col">libFuzzer</th><th scope="col">AFL++</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Stack overflow</th><td class="miss">stalled</td><td>found</td></tr>
-              <tr><th scope="row">Integer into heap overflow</th><td>found</td><td>found</td></tr>
-              <tr><th scope="row">Off by one</th><td>found</td><td>found</td></tr>
-              <tr><th scope="row">Format string</th><td>found</td><td>found</td></tr>
-              <tr><th scope="row">One I did not plant</th><td class="miss">not seen</td><td>found</td></tr>
+              <tr><th scope="row">Stack overflow</th><td class="miss">0/10</td><td>10/10</td></tr>
+              <tr><th scope="row">Integer into heap overflow</th><td>10/10</td><td>10/10</td></tr>
+              <tr><th scope="row">Off by one</th><td>10/10</td><td>10/10</td></tr>
+              <tr><th scope="row">Format string</th><td>10/10</td><td>10/10</td></tr>
             </tbody>
           </table>
         </WorkEntry>

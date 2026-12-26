@@ -103,7 +103,7 @@ nxc winrm 10.10.11.51 -u adusers.txt -p '<redacted>'
 
 ![nxc WinRM password spray across adusers.txt failing for several accounts and succeeding for ryan](/images/writeups/htb-escapetwo/17.png)
 
-The password matched the user `ryan`, and `ryan` could log in over WinRM with evil-winrm. A hash was waiting on `ryan`'s desktop (redacted).
+The password matched the user `ryan`, and `ryan` could log in over WinRM with evil-winrm. The user flag was on `ryan`'s desktop.
 
 ![evil-winrm shell opened as ryan in his Documents folder](/images/writeups/htb-escapetwo/19.png)
 
@@ -198,7 +198,7 @@ This is my after-the-fact analysis, not detections I built or tested.
 
 ## Key takeaways
 
-- Credentials kept turning up at rest: spreadsheet XML, a SQL config file, a hash on a desktop. Each hop was a credential-hygiene failure, not a memory-corruption exploit.
+- Credentials kept turning up at rest: first in spreadsheet XML, then in a SQL Server config file. Each hop was a credential-hygiene failure, not a memory-corruption exploit.
 - `xp_cmdshell` plus an over-privileged `sa` account is a direct SQL-to-OS bridge. Disabling it and de-privileging the service account breaks that bridge.
 - BloodHound turned a pile of permissions into a visible path. ACL misconfigurations on service accounts are easy to overlook and easy to graph.
 - The domain fell to an ADCS template misconfiguration (ESC4), not to a password. Certificate services are Tier 0 and need to be treated that way.

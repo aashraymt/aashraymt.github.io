@@ -24,7 +24,7 @@ TL;DR: I put AWS, Azure, and GCP logs into one Elastic Stack, with TheHive for c
 | Platform | Personal lab (built during the MCBTA certification) |
 | Date | Jul to Aug 2025 |
 | Tools | AWS CloudTrail, S3, SQS, Filebeat, Elasticsearch, Kibana |
-| Mapping | T1562.008, T1078.004, T1098.001 |
+| Mapping | T1685.002, T1078.004, T1098.001, T1098.003 |
 
 ## Scope and environment
 
@@ -55,14 +55,14 @@ Without a queue, the shipper would have to list the bucket over and over and rem
 With a queue, S3 announces each new object by putting a message on SQS. Filebeat reads a message, downloads the object the message points to, ships the events, and then deletes the message. Three things follow from that design:
 
 - The producer and the consumer are decoupled. AWS keeps writing logs whether or not my monitoring server is up.
-- It is a buffer. If Filebeat is down for an hour, the messages wait in the queue and get processed when it comes back. Nothing is skipped.
+- It is a buffer. If Filebeat is down for an hour, the messages wait in the queue and get processed when it comes back, as long as that happens within the queue's retention period (4 days by default).
 - A message is only deleted after it is handled. If Filebeat crashes mid-file, the message becomes visible again and is retried.
 
 ## Build
 
 ### 1. CloudTrail and S3
 
-I created a trail and pointed it at a private S3 bucket. CloudTrail asks which event types to record. Management events (create, change, and delete operations on resources) were the ones I cared about for detection. Data events, such as individual S3 object reads, are much higher volume, so I left them for cases where I need them.
+I created a trail and pointed it at a private S3 bucket. CloudTrail asks which event types to record. Management events (control-plane operations, such as creating, changing, or deleting resources) were the ones I cared about for detection. Data events, such as individual S3 object reads, are much higher volume, so I left them for cases where I need them.
 
 Before going further, I checked the bucket to confirm log files were arriving under the expected `AWSLogs/<account-id>/CloudTrail/` prefix. There is no point wiring up the rest if the first hop is not working.
 
@@ -99,9 +99,9 @@ In the lab, the IAM user that Filebeat used had broad managed policies for S3 an
 
 With CloudTrail flowing, these are the first rules I would write, in this order:
 
-1. Changes to logging itself. A trail being stopped, deleted, or modified. If the logs go away, every other rule is blind, so this comes first (T1562.008).
+1. Changes to logging itself. A trail being stopped, deleted, or modified. If the logs go away, every other rule is blind, so this comes first (Disable or Modify Cloud Log, T1685.002, which older ATT&CK versions list as T1562.008).
 2. Root account use, and console sign-ins without MFA (T1078.004).
-3. New credentials and new privileges. An access key created for a user, or an administrative policy attached to a user or role (T1098.001).
+3. New credentials and new privileges. An access key created for a user, or an administrative policy attached to a user or role (T1098.001, T1098.003).
 4. A burst of access-denied errors from one identity. That pattern is what enumeration with a stolen key looks like.
 
 ## Investigations
@@ -138,5 +138,5 @@ What that means for detection:
 
 - AWS CloudTrail documentation: https://docs.aws.amazon.com/awscloudtrail/latest/userguide/
 - Filebeat AWS module: https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-module-aws.html
-- MITRE ATT&CK, T1562.008 Impair Defenses: Disable or Modify Cloud Logs: https://attack.mitre.org/techniques/T1562/008/
+- MITRE ATT&CK, Disable or Modify Tools: Disable or Modify Cloud Log (T1685.002): https://attack.mitre.org/techniques/T1685/002/
 - Lab repository: https://github.com/aashraymt/SIEM-Log-Analysis-Threat-Detection-Lab

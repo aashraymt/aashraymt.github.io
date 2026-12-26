@@ -1,83 +1,113 @@
 ---
 title: "libFuzzer vs AFL++ on the same parser"
-description: "I ran libFuzzer and AFL++ against one UART-style C command parser through matched harnesses, same seeds and dictionary, so the only variable was search strategy."
+description: "Ten trials each on a C parser I wrote. libFuzzer never triggered the stack overflow and AFL++ always did, so I ran ablations to find out why."
 kind: writeup
 category: "Fuzzing"
 tags: [fuzzing, binary, writeup]
-date: 2026-11-01
+date: 2026-11-28
+limit: "One small target, one build, and 10-minute trials. It is not a general claim about either fuzzer."
+repo: https://github.com/aashraymt/vuln-firmware-lab
 status: published
 source: repo
 ---
 
 <div class="callout info">
 
-TL;DR: I ran libFuzzer and AFL++ against one UART-style C command parser through matched harnesses, same seeds and dictionary, so the only variable was search strategy. Both found three of four planted bugs fast; only AFL++ found the length-triggered stack overflow, and it also surfaced a bug I never planted. This page is about the harness design and why that split happened. The target itself is described in [Fuzzing and Exploiting a UART Command Parser](/projects/uart-command-parser/).
+TL;DR: I planted four memory bugs in a C command parser and ran libFuzzer (fork mode) and AFL++ against it, 10 trials of 10 minutes each. Both triggered three of the bugs in every trial. AFL++ also triggered the stack overflow in 10 of 10. libFuzzer triggered it in 0 of 10. On this target the cause was libFuzzer's input length limit, which starts over in every fork-mode job. With that rule turned off, libFuzzer triggered the bug in 4 of 4 trials.
 
 </div>
 
 | | |
 |---|---|
-| Category | Fuzzing / secure coding |
-| Platform | Personal lab |
-| Tools | libFuzzer, AFL++, ASan, UBSan, clang, gcc |
+| Category | Fuzzing |
+| Platform | Personal lab, x86 Linux |
+| Tools | libFuzzer, AFL++, ASan, UBSan, clang 17 |
 | Mapping | CWE-121, CWE-190, CWE-787, CWE-193, CWE-134 |
 
-## Scope and environment
+## The question
 
-A deliberately buggy C command parser I wrote, running on my own machine and reading from stdin. The parser and dispatch are clean; four known memory bugs each live in their own command handler. I am not re-listing the bugs here. The project page covers them at the level of class, root cause, and fix. This page answers a narrower engineering question: given the same target and the same inputs, where do libFuzzer and AFL++ diverge, and why.
+The target is the parser from [Fuzzing and Exploiting a UART Command Parser](/projects/uart-command-parser/). In my early runs libFuzzer kept finding three of the four bugs and never the stack overflow, while AFL++ found all four.
 
-## Harness design
+One run of each fuzzer cannot separate "slower" from "never", or a real difference from luck. So I ran it again as an experiment: matched setups, repeated trials, bugs counted against ground truth, a statistical test, and ablations before claiming a cause.
 
-Both fuzzers drive one entry point, `fw_feed()`, through a thin harness. That is the whole trick for a fair comparison. If the two campaigns reached the parser by different paths, any difference in findings could be the plumbing rather than the fuzzer. One shared entry point removes that doubt.
+## Setup
 
-**libFuzzer, fork mode.** The libFuzzer build is clang with the fuzzer, address, and undefined-behavior sanitizers in one binary. The harness hands the fuzzer's byte buffer to `fw_feed()` and returns. I ran the campaign in fork mode, where libFuzzer runs the target in child processes, so a crash is recorded and the campaign keeps going. That matters on a target with four separate bugs: without it the run ends at the first crash, and the first crash is always the easiest bug.
+| Parameter | Both fuzzers |
+|---|---|
+| Compiler | clang 17.0.6 (`afl-clang-fast` built on LLVM 17), `-g -O1` |
+| Sanitizers | ASan and UBSan |
+| Entry point | `fw_feed()`, through a thin harness |
+| Seeds | The same 10 files, a fresh copy per trial |
+| Dictionary | The same file |
+| Maximum input | 4096 bytes |
+| Budget | 600 seconds per trial, one pinned core |
 
-**AFL++, persistent mode.** The AFL++ build uses `afl-clang-fast` with ASan, and the harness runs in persistent mode: one instrumented process loops over many inputs instead of being started fresh for each one. On a small, fast target the per-process startup cost is most of the runtime, so persistent mode buys executions per second.
+Some differences remain:
 
-**Seeds and dictionary.** Both campaigns used the same seeds and the same dictionary. The dictionary includes format tokens such as `%s` and `%n`, and they helped: the format string bug was the first one both fuzzers found.
+- libFuzzer ran in fork mode, so a crash does not end the campaign. AFL++ ran in persistent mode.
+- libFuzzer traces comparisons. AFL++ ran without CmpLog, which would have given it something similar.
+- AFL++'s times include about 2 seconds of start-up calibration.
 
-## Crash triage and dedup
+## Counting bugs, not crash files
 
-A fuzzer hands back crashing inputs, not bugs. I replayed crashes against a separate deterministic build (`target_asan`: clang, ASan and UBSan, `-O0`) so each input produces the same sanitizer report every time. The report names the fault class and the source line. Because every planted bug sits in its own handler, the faulting handler plus the fault class is enough to tell which bug an input belongs to.
+Raw crash counts do not compare. libFuzzer saved a median of 19,490 crash files per trial and AFL++ saved 29, because they have different rules for what to keep.
 
-Two very different inputs can share one root cause, so I group by root cause and not by input. The integer overflow is the example: the fuzzer reached it by a cheaper route than the one I designed. Details are on the [project page](/projects/uart-command-parser/).
+I added a small oracle that wraps the four handlers and records the first input that meets each bug's exact trigger condition. For the stack overflow, that is an argument of 64 bytes or more reaching the `strcpy`. The idea comes from the Magma benchmark. The oracle is compiled without coverage instrumentation, so the fuzzers cannot see it.
 
-## Build: why coverage-guided fuzzers plateau on some checks
+That gives two separate measures: **triggered**, meaning the condition was met, and **saved**, meaning the fuzzer kept a crash file that reproduces the bug.
 
-The finding I care about is that libFuzzer stalled on the stack overflow and AFL++ did not.
+## Results
 
-Reaching that handler needs only a short command line. Growing its argument from a few bytes toward the buffer size produces no new code coverage until the write actually runs off the end. libFuzzer is coverage-guided: it keeps inputs that light up new edges and lets the rest fade. With no new coverage anywhere along the path from "short argument" to "argument long enough to overflow," there was no gradient for it to climb, so it spent its budget elsewhere where the feedback signal was richer.
+| Bug | libFuzzer triggered | AFL++ triggered | libFuzzer saved | AFL++ saved |
+|---|---|---|---|---|
+| Stack overflow | 0/10 | 10/10 | 0/10 | 6/10 |
+| Integer into heap overflow | 10/10 | 10/10 | 10/10 | 10/10 |
+| Off by one | 10/10 | 10/10 | 10/10 | 10/10 |
+| Format string | 10/10 | 10/10 | 10/10 | 3/10 |
 
-AFL++ found it because its havoc and splice stages mutate input length aggressively regardless of whether a longer input shows new coverage. It grew `AUTH` lines to 147 bytes in its queue and tripped the overflow in about a minute and a half, inside a run of about 90 seconds. libFuzzer had about 2 minutes and never got there. The general shape: coverage guidance is strong for branch-structured logic, where each new input reaches a visible new edge, and weak for size-structured bugs, where the dangerous change is quantity rather than control flow. Blind length mutation is the mirror image.
+AFL++ triggered the stack overflow at a median of 2.7 seconds. The difference on that bug is significant (Fisher's exact test, p = 1.1e-5, or 4.3e-5 after Holm correction across the four bugs).
 
-## What the sanitizers added
+The saved columns surprised me. AFL++ triggered the stack overflow in every trial and kept a reproducing file in only 6. It drops crashes that add no new edge, and this overflow happens inside the sanitizer's `strcpy` wrapper, which has no edges of its own. For the format string, part of the gap is expected, since a conversion like `%x` meets the trigger condition without crashing.
 
-The fuzzers decide which inputs to try. The sanitizers decide whether a bug is seen at all.
+## Why libFuzzer missed it
 
-- **ASan** turned the heap and stack overflows into immediate, located aborts instead of "works until it corrupts something later." Without it, the off-by-one NUL write in particular would usually run clean and only misbehave once the stack layout shifted.
-- **UBSan** caught two things a crash-only oracle would miss: the off-by-one out-of-bounds index, and the unplanted negative-left-shift in the hex decoder that AFL++ reached with non-hex input. Neither one necessarily crashes; both are real defects.
+There is no branch guarding the stack overflow. The input only has to be long: a 69-byte line, when the longest seed is 46 bytes. Going from 46 to 69 bytes earns no new coverage along the way.
 
-A fuzzer without a sanitizer only sees the bugs that happen to segfault. The sanitizer build is what makes the quiet ones count.
+By default libFuzzer limits mutation length to its largest corpus input, and raises the limit only after a run of executions with no new coverage (`-len_control`, default 100). Getting from 46 to 69 bytes takes about 2,600 of those quiet executions. In one long-running process that would take a second or two.
 
-## Mitigation
+In fork mode each job is a new process, so the count starts over. Jobs here were short: across 209,018 of them, the median ran 33 executions before a crash ended it, and 99.9% ran fewer than 2,600. In every sample of every trial, the largest input in libFuzzer's corpus was exactly 46 bytes.
 
-- Harden any build that ships: stack canary, non-executable stack, PIE with ASLR, `_FORTIFY_SOURCE`, and `-Werror=format-security`.
-- Test with an ASan and UBSan build. My `make verify` target replays a curated reproducer for each bug and asserts the exact sanitizer finding.
-- Fuzz in CI. GitHub Actions runs the gating checks on every push.
+Most of those job-ending crashes were not even bugs I planted. Between 72% and 84% per trial were a left shift of a negative value in my hex decoder.
 
-The fix for each bug, and the fresh campaign that shows 0 crashes after it, are on the [project page](/projects/uart-command-parser/).
+## Testing the explanation
+
+Three ablations, 4 trials each:
+
+| Configuration | Stack overflow triggered |
+|---|---|
+| `-len_control=0`, no length rule | 4/4, median 0.19 s |
+| One extra seed, a single byte short of the bug | 0/4 |
+| Built without the UBSan shift check | 0/4 |
+
+The first shows the length rule is necessary for the miss. The second is the sharpest: one byte away, libFuzzer still needs a single raise of the limit, about 600 quiet executions in one job, and never got it. The third shows it was not only the hex decoder bug. The planted bugs also end jobs quickly.
+
+## What this does not show
+
+- It is one small target, one build, and 10-minute trials. It says nothing general about which fuzzer is stronger.
+- `-len_control` is a documented option, and turning it off finds the bug. The result is about the default settings in fork mode.
+- I did not test libFuzzer outside fork mode, where it stops at the first crash.
+- I did not measure the length limit directly. I inferred it from job lengths, the libFuzzer source, corpus sizes, and the ablations. 153 of the 209,018 jobs were long enough that they could have reached it.
 
 ## Key takeaways
 
-- One shared entry point for every harness is what makes a fuzzer comparison fair. Match the seeds and the dictionary too, and strategy becomes the only variable.
-- Coverage-guided fuzzing has a real blind spot for length-triggered bugs that show no intermediate coverage. Pair it with a length-mutating fuzzer rather than trusting one tool.
-- Triage to root cause, not to input. Replaying under a deterministic sanitizer build is what collapses a crash pile into a short list of bugs.
-- Sanitizers, not the fuzzer alone, are what surface the quiet non-crashing defects, including ones you never planted.
+- Repeat the trials before explaining a difference. My first explanation was that coverage guidance is weak on length. That was only part of it, and the ablations are what showed me the rest.
+- Count triggered bugs separately from saved crash files. A fuzzer can reach a bug and throw the evidence away.
+- When a campaign runs in fork mode and crashes constantly, check what `-len_control` is doing before trusting what it did not find.
 
 ## References
 
-- Project page: [Fuzzing and Exploiting a UART Command Parser](/projects/uart-command-parser/)
-- Code: [github.com/aashraymt/vuln-firmware-lab](https://github.com/aashraymt/vuln-firmware-lab)
-- AFL++ project documentation (persistent mode, dictionaries)
-- LLVM libFuzzer documentation (fork mode, coverage guidance)
-- Clang AddressSanitizer and UndefinedBehaviorSanitizer documentation
+- Code, per-trial data, and scripts: [github.com/aashraymt/vuln-firmware-lab](https://github.com/aashraymt/vuln-firmware-lab)
+- Full method: [docs/fuzzer-comparison.md](https://github.com/aashraymt/vuln-firmware-lab/blob/HEAD/docs/fuzzer-comparison.md)
+- Klees et al., "Evaluating Fuzz Testing" (2018): https://arxiv.org/abs/1808.09700
+- Hazimeh et al., "Magma: A Ground-Truth Fuzzing Benchmark" (2020): https://arxiv.org/abs/2009.01120
+- LLVM, libFuzzer documentation: https://llvm.org/docs/LibFuzzer.html

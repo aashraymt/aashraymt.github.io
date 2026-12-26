@@ -38,8 +38,13 @@ export function inSection(entries: DocEntry[], folder: string): DocEntry[] {
     });
 }
 
-/** "2025-12". Many entries are only known to the month, so the day is never shown. */
+/** "Dec 2025". Many entries are only known to the month, so the day is never shown. */
 export function formatMonth(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** "2025-12", for the datetime attribute. */
+export function isoMonth(date: Date): string {
   return date.toISOString().slice(0, 7);
 }
 

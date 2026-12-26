@@ -33,7 +33,7 @@ What a defender watches for: a 4769 for an account with no matching 4768 beforeh
 
 Delegation lets a service act as a user toward a second service, for example a web tier calling a database as the signed-in user.
 
-- **Unconstrained.** The user's forwardable TGT is placed inside the service ticket and cached on the server. Compromise that server and I can reuse the cached TGTs of whoever authenticated to it, which can include a domain admin. Domain controllers have it by default.
+- **Unconstrained.** The client sends a forwarded copy of the user's TGT along with the service ticket, and the server caches it. Compromise that server and I can reuse the cached TGTs of whoever authenticated to it, which can include a domain admin. Domain controllers have it by default.
 - **Constrained.** The service may impersonate users only to a listed set of SPNs. If the account is compromised, the attacker can impersonate users to those listed services.
 - **Resource-based (RBCD).** The target resource says who may delegate to it, through an attribute on its own computer object. Anyone who can write that attribute, plus control of an account with an SPN, can delegate to that machine.
 

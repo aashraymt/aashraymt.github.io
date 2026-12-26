@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import WorkEntry from '../../components/WorkEntry.astro';
-import { entryHref, entryPath, formatMonth, inSection } from '../../data/content';
+import { entryHref, entryPath, formatMonth, isoMonth, inSection } from '../../data/content';
 
 const all = await getCollection('docs');
 const entries = [...inSection(all, 'projects'), ...inSection(all, 'writing')];
@@ -59,7 +59,7 @@ const rest = inSection(all, 'projects').filter((e) => !main.includes(e) && !earl
         <li>
           <div class="row-head">
             <a href={entryHref(entry.id)}>{entry.data.title}</a>
-            {entry.data.date && <time datetime={formatMonth(entry.data.date)}>{formatMonth(entry.data.date)}</time>}
+            {entry.data.date && <time datetime={isoMonth(entry.data.date)}>{formatMonth(entry.data.date)}</time>}
           </div>
         </li>
       ))

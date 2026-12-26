@@ -75,7 +75,7 @@ With internal reachability, I used CrackMapExec for credential spraying across t
 
 ### Crossing the domain boundary with a Golden Ticket
 
-I reached the child domain controller and extracted the KRBTGT account hash for the child domain. The KRBTGT hash lets you forge Kerberos ticket-granting tickets (a Golden Ticket) for that domain, with arbitrary group membership and validity. Using Impacket, I forged a Golden Ticket and used it to move laterally to the parent domain controller, then dumped the parent domain Administrator credentials. That gave full control of both the child and parent domains, and with the forest root compromised, the whole forest.
+I reached the child domain controller and extracted the KRBTGT account hash for the child domain. The KRBTGT hash lets you forge Kerberos ticket-granting tickets (a Golden Ticket) for that domain, with arbitrary group membership and validity. It works across the trust because Windows does not filter SID history between domains in the same forest, so a ticket forged in the child can claim groups from the parent. Using Impacket, I forged a Golden Ticket and used it to move laterally to the parent domain controller, then dumped the parent domain Administrator credentials. That gave full control of both the child and parent domains, and with the forest root compromised, the whole forest.
 
 The privilege path was command injection, recovered and sprayed credentials, LSA secrets, and the Golden Ticket forgery.
 
@@ -90,7 +90,7 @@ This is my after-the-fact defender's read of the same chain. I did not deploy or
 
 **Credentials from files and browser artifacts (Credentials In Files, T1552.001; Credentials from Web Browsers, T1555.003).**
 - Telemetry: file access to browser profile databases and to credential-bearing config files by unexpected processes.
-- Detection would key on: a non-browser process reading a Firefox profile's `logins.json` or key database, and reads of sensitive config by the web service account.
+- Detection would key on: a non-browser process reading files in a Firefox profile (`logins.json`, `key4.db`, `places.sqlite`), and reads of sensitive config by the web service account.
 - Fix: do not store reusable secrets on perimeter hosts, use a password manager that does not expose plaintext at rest, and segment credentials by tier.
 
 **Ligolo-ng pivot (Protocol Tunneling, T1572).**
@@ -99,14 +99,14 @@ This is my after-the-fact defender's read of the same chain. I did not deploy or
 - Fix: strict egress and east-west segmentation, so a DMZ host cannot route into internal subnets; monitor for new internal reachability from perimeter systems.
 
 **Credential spraying and LSA secrets (Password Spraying, T1110.003; LSA Secrets, T1003.004).**
-- Telemetry: authentication logs (4625/4624) showing one credential across many hosts, and registry/`lsass` access (Security event 4663, Sysmon process access) for LSA secret dumping.
+- Telemetry: authentication logs (4625/4624) showing one credential across many hosts, and access to the `SECURITY` registry hive (event 4663 with auditing on, or a remote registry session) for LSA secret dumping.
 - Detection would key on: one-to-many auth attempts across internal hosts, and tools reading the `SECURITY` registry hive or accessing LSA storage.
-- Fix: unique local and service passwords (LAPS for local admin), network segmentation to limit spray blast radius, Credential Guard to protect LSA secrets, and alerting on secret-dumping access patterns.
+- Fix: unique local and service passwords (LAPS for local admin), network segmentation to limit spray blast radius, and services that do not run under ordinary domain accounts, because those passwords are what LSA secrets give up. Group managed service accounts avoid a human-set password that gets reused elsewhere.
 
 **KRBTGT Golden Ticket across the trust (Golden Ticket, T1558.001; Valid Accounts, T1078.002).**
 - Telemetry: Kerberos logon events (4768/4769) with anomalies such as tickets with excessive lifetimes, missing preceding AS-REQ, or encryption-type mismatches, and TGS requests presenting tickets the DC did not issue.
 - Detection would key on: tickets whose properties do not match normal issuance (lifetime, RID/group membership, account that no longer exists), and inter-domain authentications that do not fit normal trust use.
-- Fix: protect domain controllers as Tier 0, rotate the KRBTGT password twice if DC compromise is suspected, enforce selective authentication on trusts, and strengthen forest/domain segmentation so a child DC cannot trivially reach the forest root.
+- Fix: protect domain controllers as Tier 0, rotate the KRBTGT password twice if DC compromise is suspected, and treat every domain controller in the forest as equally sensitive. A child domain is not a security boundary. If two environments must not be able to compromise each other, they belong in separate forests.
 
 The steps in between leave traces too:
 

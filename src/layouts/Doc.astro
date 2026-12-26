@@ -4,7 +4,7 @@ import type { MarkdownHeading } from 'astro';
 import { getCollection } from 'astro:content';
 import Base from './Base.astro';
 import { optionalSections } from '../data/site';
-import { entryHref, entryPath, formatMonth, inSection, topicOf, type DocEntry } from '../data/content';
+import { entryHref, entryPath, formatMonth, isoMonth, inSection, topicOf, type DocEntry } from '../data/content';
 
 interface Props {
   entry: DocEntry;
@@ -50,7 +50,7 @@ const showDescription =
           <p class="doc-meta">
             <a href={`/${section.folder}/`}>{section.label}</a>
             {topic && <a href={`/writing/#${topic.slug}`}>{topic.label}</a>}
-            {date && <time datetime={formatMonth(date)}>{formatMonth(date)}</time>}
+            {date && <time datetime={isoMonth(date)}>{formatMonth(date)}</time>}
           </p>
         )
       }

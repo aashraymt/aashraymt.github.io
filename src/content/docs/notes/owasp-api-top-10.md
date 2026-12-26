@@ -132,15 +132,15 @@ To test for mass assignment, find sensitive parameters in the documentation, add
 
 ### References
 
-* [API3:2019 Excessive Data Exposure](https://github.com/OWASP/API-Security/blob/master/2019/en/src/0xa3-excessive-data-exposure.md)
-* [API6:2019 Mass Assignment](https://github.com/OWASP/API-Security/blob/master/2019/en/src/0xa6-mass-assignment.md)
+* [API3:2019 Excessive Data Exposure](https://github.com/OWASP/API-Security/blob/master/editions/2019/en/0xa3-excessive-data-exposure.md)
+* [API6:2019 Mass Assignment](https://github.com/OWASP/API-Security/blob/master/editions/2019/en/0xa6-mass-assignment.md)
 * [Mass Assignment Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html)
 * [CWE-213: Exposure of Sensitive Information Due to Incompatible Policies](https://cwe.mitre.org/data/definitions/213.html)
 * [CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes](https://cwe.mitre.org/data/definitions/915.html)
 
 ## API4:2023 Unrestricted Resource Consumption
 
-The provider has no safeguards against excessive use of the API. That opens the door to denial of service (DoS) and to unnecessary cost. This category is the updated version of API4:2019 Lack of Resources and Rate Limiting.
+The provider has no safeguards against excessive use of the API. That opens the door to denial of service (DoS) and to unnecessary cost. This category is the updated version of API4:2019 Lack of Resources & Rate Limiting.
 
 ### Why it matters
 
@@ -199,9 +199,7 @@ When testing, look for anything an attacker could use: altering user accounts, d
 
 ### Example
 
-In this request the DELETE method is used in place of PUT.
-
-The response says "This is an admin function. Try to access the admin API". That points the attacker to an admin path in the DELETE request (`/identity/api/v2/admin/videos/758`).
+Take a deliberately vulnerable training API where a request to update a video is sent with DELETE in place of PUT. The response says "This is an admin function. Try to access the admin API". That points to an admin path for the same DELETE request (`/identity/api/v2/admin/videos/758`).
 
 The admin path and method had no authorization controls, so the request succeeded.
 
@@ -243,7 +241,7 @@ Plan the mitigation in two layers. On the business side, identify the flows that
 ### References
 
 * [OWASP Automated Threats to Web Applications](https://owasp.org/www-project-automated-threats-to-web-applications/)
-* [API10:2019 Insufficient Logging & Monitoring](https://github.com/OWASP/API-Security/blob/master/2019/en/src/0xaa-insufficient-logging-monitoring.md)
+* [API10:2019 Insufficient Logging & Monitoring](https://github.com/OWASP/API-Security/blob/master/editions/2019/en/0xaa-insufficient-logging-monitoring.md)
 
 ## API7:2023 Server Side Request Forgery
 
@@ -266,7 +264,7 @@ headers...
 }
 ```
 
-Attack, with the URL replaced (the section signs mark the Burp Intruder payload position):
+Attack, with the URL replaced:
 
 ```
 POST api/v1/store/products
@@ -356,8 +354,8 @@ Missing input sanitization can let attackers upload malicious payloads. If an up
 Providers use headers to tell the consumer how to handle a response and what the security requirements are. Misconfigured headers can lead to information disclosure, downgrade attacks, and cross-site scripting. Extra services running alongside the API often add headers for metrics or as a sign of assurance.
 
 * `X-Powered-By` reveals the backend technology, often with the exact service and version. That is enough to search for published exploits for it.
-* `X-XSS-Protection` is meant to control the browser's XSS filter. A value of `0` means it is off and `1` means it is on. Headers like this show whether a control is in place.
-* `X-Response-Time` comes from middleware that reports usage metrics (566.43 milliseconds in the screenshot). If the API is configured poorly, it becomes a side channel. Suppose a made-up account like `/user/account/thisdefinitelydoesnotexist` always returns about 25.5 ms, while a real account like `/user/account/1021` returns about 510 ms. An attacker can brute force account numbers and watch for the slower responses to learn which ones exist.
+* `X-XSS-Protection` is meant to control the browser's XSS filter. A value of `0` means it is off and `1` means it is on. Current browsers have dropped that filter, so a Content Security Policy is the control to look for now.
+* `X-Response-Time` comes from middleware that reports usage metrics. If the API is configured poorly, it becomes a side channel. Suppose a made-up account like `/user/account/thisdefinitelydoesnotexist` always returns about 25.5 ms, while a real account like `/user/account/1021` returns about 510 ms. An attacker can brute force account numbers and watch for the slower responses to learn which ones exist.
 
 #### Transport encryption
 

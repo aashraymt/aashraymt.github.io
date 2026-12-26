@@ -21,9 +21,7 @@ TL;DR: Artificial hosts a web app that loads user-uploaded TensorFlow models. A 
 | Difficulty | Easy |
 | Platform | Retired HTB machine |
 | Tools | Nmap, Docker, TensorFlow/Keras, netcat, sqlite3, hashcat, ssh, scp, Backrest/Restic |
-| Mapping | Exploit Public-Facing Application (T1190), Command and Scripting Interpreter (T1059), Credentials In Files (T1552.001), Brute Force: Password Cracking (T1110.002), Valid Accounts (T1078), Remote Services: SSH (T1021.004), Abuse Elevation Control (T1548) |
-
-Note: an earlier draft listed the difficulty as both Medium and Easy. The official HTB rating is Easy, so I use Easy here.
+| Mapping | Exploit Public-Facing Application (T1190), Command and Scripting Interpreter (T1059), Credentials In Files (T1552.001), Brute Force: Password Cracking (T1110.002), Valid Accounts (T1078), Remote Services: SSH (T1021.004), Abuse Elevation Control Mechanism (T1548) |
 
 ## Scope and environment
 
@@ -114,7 +112,7 @@ This is my after-the-fact analysis, not detections I built or tested.
 **Insecure model deserialization / Lambda RCE (Exploit Public-Facing Application, T1190; Command and Scripting Interpreter, T1059).**
 - Telemetry: the model-loading service process spawning child processes or making outbound network connections, plus application logs of model uploads.
 - Detection would key on: the ML worker process launching a shell or opening an outbound socket right after a model upload. A model-serving process should never spawn a shell.
-- Fix: do not load untrusted models with code-executing layers. Load with `safe_mode` enabled (which blocks Lambda deserialization in modern Keras), reject or strip Lambda layers, load models in a sandboxed, network-isolated, non-privileged container, and validate uploads. Treat an uploaded model as untrusted code, because that is what it is.
+- Fix: do not load untrusted models with code-executing layers. Refuse legacy `.h5` uploads: Keras `safe_mode` blocks Lambda deserialization only for the newer `.keras` format, and CVE-2025-9905 covers Keras 3 ignoring it for `.h5` files. Accept `.keras` only with `safe_mode` on, reject Lambda layers, load models in a sandboxed, network-isolated, non-privileged container, and validate uploads. Treat an uploaded model as untrusted code, because that is what it is.
 
 **Exposed downloadable Dockerfile and requirements (information disclosure).**
 - Telemetry: web access logs showing downloads of `Dockerfile` and `requirements.txt`.
@@ -134,11 +132,11 @@ This is my after-the-fact analysis, not detections I built or tested.
 **Backrest/Restic privilege escalation (Abuse Elevation Control Mechanism, T1548).**
 - Telemetry: the backup service running restore/backup against a non-local, attacker-specified repository, and reads of root-owned files by the backup process.
 - Detection would key on: a backup job targeting an external or unexpected repository endpoint, and backup operations initiated from a newly added repository configuration.
-- Fix: run backup tooling with the least privilege it needs, restrict which repositories it may target, protect the management interface with strong unique credentials, and bind it to localhost only with access controlled, not exposed through a crackable default.
+- Fix: run backup tooling with the least privilege it needs, restrict which repositories it may target, and give the management interface a strong unique password. It was already bound to localhost here, which did not help once I had an SSH account to forward the port through.
 
 ## Key takeaways
 
-- An uploaded ML model is executable input. TensorFlow/Keras Lambda layers run on load, so accepting `.h5` files from users is accepting code. Load with `safe_mode` and sandbox it.
+- An uploaded ML model is executable input. TensorFlow/Keras Lambda layers run on load, so accepting `.h5` files from users is accepting code. Refuse `.h5`, and sandbox whatever you do load.
 - The app handed out its own Dockerfile and requirements, which let me build a byte-compatible payload. Leaking your exact build environment lowers the bar for an attacker.
 - Fast, unsalted password hashes in the SQLite database fell quickly to Hashcat and gave the SSH pivot. Hash choice is a real control.
 - Backup tooling that can be pointed at arbitrary storage and runs with high privilege is a privilege-escalation primitive, exactly the Restic GTFOBins pattern.
@@ -146,6 +144,7 @@ This is my after-the-fact analysis, not detections I built or tested.
 ## References
 
 - Keras, Lambda layer serialization and `safe_mode`: https://keras.io/api/layers/core_layers/lambda/
+- NVD, CVE-2025-9905 (`safe_mode` ignored for `.h5`): https://nvd.nist.gov/vuln/detail/CVE-2025-9905
 - GTFOBins, restic: https://gtfobins.github.io/gtfobins/restic/
 - OWASP Machine Learning Security Top 10: https://owasp.org/www-project-machine-learning-security-top-10/
 - MITRE ATT&CK, Exploit Public-Facing Application (T1190): https://attack.mitre.org/techniques/T1190/

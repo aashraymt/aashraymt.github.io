@@ -17,7 +17,7 @@ The first half covers methods, OAuth 2.0, and tokens. The second half covers the
 | Authentication | Identifies who is making the request (user or machine) |
 | Authorization | Determines what that entity is allowed to do |
 
-Authorization is impossible without authenticating the entity first.
+Per-user authorization depends on authenticating the entity first.
 
 ## API authentication methods
 
@@ -53,7 +53,7 @@ Authorization is impossible without authenticating the entity first.
 
 * A delegation protocol for controlled access to APIs.
 * Apps no longer have to handle user credentials: access without password sharing.
-* OAuth 2.0 dates from 2012. OAuth 2.1 is the upcoming cleanup and stays backward compatible with the current flows.
+* OAuth 2.0 dates from 2012. OAuth 2.1 folds in the later security guidance: PKCE is required for the authorization code flow, and the implicit and password grants are gone.
 
 ### OpenID Connect
 
@@ -163,11 +163,9 @@ Security tips:
 
 ```json
 {
+  "sub": "jacob123",
   "scope": "invoice_read",
-  "claims": {
-    "sub": "jacob123",
-    "department": "Finance"
-  }
+  "department": "Finance"
 }
 ```
 
@@ -186,8 +184,8 @@ Best practices:
 | Gateway | Validates tokens and checks scopes |
 | API | Evaluates claims for fine-grained access |
 
-1. The gateway receives the token and validates it through `/introspect` or `/token_exchange`.
-2. The gateway passes the JWT downstream.
+1. The gateway receives the token and validates it: the signature for a JWT, or the introspection endpoint for an opaque token.
+2. The gateway passes a JWT downstream, exchanging the opaque token for one if needed.
 3. The API verifies the claims and applies access rules.
 
 Every layer validates identity and intent, which fits a Zero Trust design.
@@ -294,7 +292,7 @@ Uvicorn tells an attacker the server is Python-based, and its source code and CV
 | Server | Method |
 | --- | --- |
 | Uvicorn | Start it with `--no-server-header` |
-| nginx | `server_tokens off;` in `nginx.conf` |
+| nginx | `server_tokens off;` in `nginx.conf` hides the version (the name `nginx` stays) |
 | Express/Node.js | Use the `helmet` package or `app.disable('x-powered-by')` |
 | IIS | Remove the header through configuration settings |
 | Others | Search for "[server] remove server header" |
@@ -303,7 +301,7 @@ Most modern servers have a built-in option to hide identifying headers.
 
 ## Cookies
 
-Cookies store key-value data on the user's device. They persist across sessions and are used for authentication, session tracking, and personalization. If they are not protected, the data in them can be stolen, modified, or abused.
+Cookies store key-value data on the user's device. They can persist across sessions and are used for authentication, session tracking, and personalization. If they are not protected, the data in them can be stolen, modified, or abused.
 
 ### Common cookie risks
 
@@ -430,7 +428,7 @@ Path traversal is easy to introduce by accident and easy to exploit if nothing c
 
 ## Rate limiting
 
-Rate limiting controls how many requests a client can make to a server within a time frame. It protects against abuse, DDoS attacks, brute-force login attempts, and resource exhaustion.
+Rate limiting controls how many requests a client can make to a server within a time frame. It helps against abuse, brute-force login attempts, resource exhaustion, and some denial of service. A large distributed attack needs more than this.
 
 ### Why it matters
 

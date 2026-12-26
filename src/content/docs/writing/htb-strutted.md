@@ -21,7 +21,7 @@ TL;DR: Strutted runs an Apache Struts2 app vulnerable to CVE-2024-53677, a file-
 | Difficulty | Medium |
 | Platform | Retired HTB machine |
 | Tools | Nmap, public CVE-2024-53677 PoC, sshpass, tcpdump (GTFOBins) |
-| Mapping | Exploit Public-Facing Application (T1190), Server Software Component: Web Shell (T1505.003), Credentials In Files (T1552.001), Remote Services: SSH (T1021.004), Abuse Elevation Control: Setuid/Setgid (T1548.001) |
+| Mapping | Exploit Public-Facing Application (T1190), Server Software Component: Web Shell (T1505.003), Credentials In Files (T1552.001), Remote Services: SSH (T1021.004), Abuse Elevation Control Mechanism: Sudo and Sudo Caching (T1548.003), Setuid and Setgid (T1548.001) |
 
 ![Hack The Box machine card for Strutted, a retired medium Linux machine](/images/writeups/htb-strutted/01.png)
 
@@ -104,7 +104,7 @@ This is my after-the-fact analysis of how each stage would surface and what stop
 **Struts file-upload RCE (Exploit Public-Facing Application, T1190; Web Shell, T1505.003).**
 - Telemetry: web server and application logs (nginx access logs, Struts/Tomcat logs), plus file-integrity monitoring on the web root.
 - Detection would key on: POST requests to the upload action carrying `uploadFileName` values with traversal sequences (`../`), and the appearance of a new `.jsp` (or other executable) file in a served directory, followed by GET requests to that new path. A sudden first-seen script file in the web root is a strong signal.
-- Fix: patch to a fixed Struts2 release (the advisory covers 6.3.0.2 and later on the 6.x line, and the 7.x fix), and move file uploads off the Interceptor API that the CVE abuses. Validate and canonicalize upload filenames, store uploads outside the web root, and deny execution in the upload directory.
+- Fix: upgrade to Struts 6.4.0 or later and move uploads to the new Action File Upload mechanism. Upgrading alone is not enough: the S2-067 bulletin says an application that keeps using the old File Upload Interceptor stays vulnerable. Every 6.x release before 6.4.0 is affected. Validate and canonicalize upload filenames, store uploads outside the web root, and deny execution in the upload directory.
 
 **Credential theft from Tomcat config (Credentials In Files, T1552.001).**
 - Telemetry: the web shell reads config files, which shows up as the web server process spawning shell commands (`cat`, `ls`) and reading `tomcat-users.xml` and `/etc/passwd`. On a host with command-line auditing (auditd execve, or EDR process telemetry) that chain is visible.
@@ -116,7 +116,7 @@ This is my after-the-fact analysis of how each stage would surface and what stop
 - Detection would key on: an interactive SSH login for a service-adjacent account from an unusual source, close in time to web-layer compromise.
 - Fix: enforce key-based SSH, disable password auth, and separate credentials between tiers.
 
-**Sudo tcpdump to root (Abuse Elevation Control: Setuid/Setgid, T1548.001; Exploitation for Privilege Escalation, T1068).**
+**Sudo tcpdump to root (Abuse Elevation Control Mechanism: Sudo and Sudo Caching, T1548.003; Setuid and Setgid, T1548.001).**
 - Telemetry: `sudo` logs showing `tcpdump` run with `-z`, auditd execve for the postrotate script, and file-system events creating a SUID binary under a home directory.
 - Detection would key on: `tcpdump` invoked with the `-z` postrotate option, and any new SUID root binary appearing outside standard paths. Both are rare on a normal host.
 - Fix: remove `tcpdump` from the user's sudoers entry. If packet capture is genuinely needed, grant `CAP_NET_RAW` to a wrapper instead of full sudo, and never allow options that execute external commands.
@@ -134,4 +134,4 @@ This is my after-the-fact analysis of how each stage would surface and what stop
 - Apache Struts2 security bulletin S2-067: https://cwiki.apache.org/confluence/display/WW/S2-067
 - GTFOBins, tcpdump: https://gtfobins.github.io/gtfobins/tcpdump/
 - MITRE ATT&CK, Exploit Public-Facing Application (T1190): https://attack.mitre.org/techniques/T1190/
-- MITRE ATT&CK, Abuse Elevation Control Mechanism: Setuid and Setgid (T1548.001): https://attack.mitre.org/techniques/T1548/001/
+- MITRE ATT&CK, Abuse Elevation Control Mechanism: Sudo and Sudo Caching (T1548.003): https://attack.mitre.org/techniques/T1548/003/

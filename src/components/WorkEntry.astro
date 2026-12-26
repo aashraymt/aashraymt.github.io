@@ -1,7 +1,7 @@
 ---
 // One project in a list: title, what happened, what it does not prove, and where the code is.
 // The "text" slot replaces the page description. The default slot sits between the text and the limit.
-import { entryHref, formatMonth, type DocEntry } from '../data/content';
+import { entryHref, formatMonth, isoMonth, type DocEntry } from '../data/content';
 
 interface Props {
   entry: DocEntry;
@@ -23,7 +23,7 @@ const { description: text, date, limit, repo } = entry.data;
           </a>
         )
       }
-      {date && <time datetime={formatMonth(date)}>{formatMonth(date)}</time>}
+      {date && <time datetime={isoMonth(date)}>{formatMonth(date)}</time>}
     </span>
   </div>
   <p><slot name="text">{text}</slot></p>

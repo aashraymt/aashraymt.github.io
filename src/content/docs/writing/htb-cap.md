@@ -21,7 +21,7 @@ TL;DR: Cap exposes an IDOR that lets you read other users' packet captures. One 
 | Difficulty | Easy |
 | Platform | Retired HTB machine |
 | Tools | Nmap, Wireshark, FTP, SSH, LinPEAS, getcap |
-| Mapping | Exploit Public-Facing Application (T1190), Credentials In Files (T1552.001), Valid Accounts (T1078), Remote Services: SSH (T1021.004), Abuse Elevation Control: Setuid/Setgid (T1548.001) |
+| Mapping | Exploit Public-Facing Application (T1190), Credentials In Files (T1552.001), Valid Accounts (T1078), Remote Services: SSH (T1021.004), Abuse Elevation Control Mechanism: Setuid and Setgid (T1548.001) |
 
 ![Hack The Box machine card for Cap, a retired easy Linux machine](/images/writeups/htb-cap/01.png)
 
@@ -79,7 +79,7 @@ Enumerating with LinPEAS (or manually) I checked file capabilities.
 getcap -r / 2>/dev/null
 ```
 
-The Python 3.8 binary carried `cap_setuid+ep`. That capability lets the process call `setuid(0)` and become root without sudo, so a one-liner that sets UID 0 and spawns a shell gave me a root shell. `whoami` returned `root`, and the root flag followed.
+The Python 3.8 binary carried the `cap_setuid` capability. That capability lets the process call `setuid(0)` and become root without sudo, so a one-liner that sets UID 0 and spawns a shell gave me a root shell. `whoami` returned `root`, and the root flag followed.
 
 ![Root shell on cap where whoami returns root and root.txt is read, with flag values redacted](/images/writeups/htb-cap/09.png)
 
@@ -91,7 +91,7 @@ HTB then marked the machine as pwned on my account.
 
 This is my after-the-fact analysis, not detections I built or tested.
 
-**IDOR on `/data/<id>` (Exploit Public-Facing Application, T1190; Valid Accounts abuse of authorization).**
+**IDOR on `/data/<id>` (Exploit Public-Facing Application, T1190).**
 - Telemetry: web access logs showing one session requesting many sequential `/data/<id>` values, and application logs if they record the authenticated user per object access.
 - Detection would key on: a single session walking a sequential ID range, and object accesses where the requesting user does not own the object. Enumeration shows up as a tight burst of incrementing IDs.
 - Fix: enforce an authorization check on every object access (does this user own record N?). Use unpredictable identifiers (UUIDs) as a secondary measure, but the real fix is server-side access control, not obscurity.
@@ -106,7 +106,7 @@ This is my after-the-fact analysis, not detections I built or tested.
 - Detection would key on: the same credential succeeding across FTP and SSH from the same source in a short window.
 - Fix: do not reuse a service password for an interactive account, prefer SSH keys, and disable password auth.
 
-**`cap_setuid` on Python (Abuse Elevation Control: Setuid/Setgid, T1548.001).**
+**`cap_setuid` on Python (Abuse Elevation Control Mechanism: Setuid and Setgid, T1548.001).**
 - Telemetry: auditd or EDR process telemetry showing `python3.8` calling `setuid(0)` and spawning a shell; a periodic inventory of file capabilities.
 - Detection would key on: an interpreter with `cap_setuid` set, and any non-root process transitioning to UID 0 via a capability.
 - Fix: remove the capability (`setcap -r /usr/bin/python3.8`). Never grant `cap_setuid` to a general-purpose interpreter; it is equivalent to handing out root.

@@ -55,7 +55,7 @@ IT Risk Analyst apprenticeship with iQ4 Corporation, remote, Aug 2022 to Jan 202
 
 ## Education
 
-University of Cincinnati, B.S. Cybersecurity. GPA 3.78/4.00. Expected May 2027.
+University of Cincinnati, B.S. Cybersecurity. GPA 3.78/4.00. Dean's List four times. Expected May 2027.
 
 Coursework: Intrusion Detection & Prevention, Network Security, Computer & Network Forensics, Data Structures & Algorithms.
 
@@ -94,7 +94,7 @@ LinkedIn Learning courses: Burp Suite Essential Training; Learning the OWASP Top
 * HTB Academy: [Prompt Phantom badge](https://academy.hackthebox.com/achievement/badge/0f4f8247-f177-11f0-9254-bea50ffe6cb4) for the Prompt Injection Attacks module, Jan 2026.
 * Cyber@UC CTF team since August 2024. I mostly take cryptography and web exploitation challenges. Events so far include MetaCTF and CyberBay CTF.
 * National Cyber League, Fall 2025 team game: top 7% ([scouting report](https://cyberskyline.com/report/C372CP3E068N)).
-* Co-delivered a Burp Suite workshop for 40 Cyber@UC members, covering HTTP request smuggling, web cache poisoning, and other OWASP Top 10 vulnerabilities.
+* Co-delivered a Burp Suite workshop for 40 Cyber@UC members, covering HTTP request smuggling, web cache poisoning, and OWASP Top 10 vulnerabilities.
 * My first public writeups were three beginner picoCTF walkthroughs on [Medium](https://aashraymt.medium.com/) in 2025.
 
 ## Disclosure

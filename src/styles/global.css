@@ -283,13 +283,23 @@ main:focus {
   font-size: 1.0625rem;
 }
 
+.intro h1 {
+  margin-bottom: 0.15em;
+}
+
+.intro .role {
+  color: var(--muted);
+}
+
 .lede {
   color: var(--muted);
 }
 
 .section-title {
-  margin: 2.75rem 0 0.75rem;
+  margin: 2.75rem 0 0.6rem;
+  padding-bottom: 0.4rem;
   font-size: 1.2rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .inline-links {
@@ -308,7 +318,7 @@ main:focus {
 }
 
 .entries > li {
-  padding-block: 0.45rem;
+  padding-block: 0.55rem;
 }
 
 .entries.dated > li {
@@ -340,9 +350,9 @@ main:focus {
 }
 
 .entries p {
-  margin: 0.15rem 0 0;
+  margin: 0.2rem 0 0;
   font-size: 0.9375rem;
-  color: var(--muted);
+  color: var(--text);
 }
 
 .entry-head {
@@ -387,6 +397,7 @@ main:focus {
 .entries .work-limit {
   margin-top: 0.35rem;
   font-size: 0.875rem;
+  color: var(--muted);
 }
 
 .entries .mini {

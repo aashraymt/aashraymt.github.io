@@ -1,6 +1,6 @@
 ---
 title: "HTB MonitorsFour"
-description: "A retired HTB machine: a PHP type-juggling login bypass on Cacti, remote code execution, and a container escape through an exposed Docker API."
+description: "A retired HTB machine: a PHP type-juggling bypass that leaks the user table, remote code execution in Cacti, and a container escape through the Docker API."
 kind: writeup
 category: "Web and API"
 tags: [web, api, htb, docker, writeup]
@@ -11,7 +11,7 @@ source: repo
 
 <div class="callout info">
 
-TL;DR: MonitorsFour chains a PHP type-juggling authentication bypass against a Cacti instance, a database leak and hash crack, remote code execution through CVE-2025-24367, and finally a container escape through an exposed, unauthenticated Docker Remote API that mounts the Windows host's drive.
+TL;DR: MonitorsFour chains a PHP type-juggling bypass on the main site's user API, a leaked user table and hash crack, remote code execution in Cacti through CVE-2025-24367, and finally a container escape through an unauthenticated Docker Engine API (CVE-2025-9074) that can mount the Windows host's drive.
 
 </div>
 
@@ -27,8 +27,6 @@ TL;DR: MonitorsFour chains a PHP type-juggling authentication bypass against a C
 MonitorsFour is a retired HTB machine with a public walkthrough. It is unusual in that the host OS is Windows while the vulnerable application runs inside a Linux container, which is what makes the final container escape interesting. The target sat at `10.10.11.98`.
 
 I redact credentials in the commands on this page. Some screenshots still show the box's own lab passwords and hashes, which only ever existed on this retired machine.
-
-Note on CVEs: the initial Cacti RCE path I used is CVE-2025-24367. An earlier reference in my raw notes to CVE-2024-25641 as an "unauthenticated RCE" is imprecise: CVE-2024-25641 is an authenticated arbitrary-file-write in Cacti's package import. I have left the working foothold as CVE-2025-24367 and dropped the mislabeled reference.
 
 ## Recon and approach
 
@@ -70,7 +68,7 @@ I first probed the `/user` endpoint to see how it handled the token parameter.
 
 ![ffuf run where the token 0e1234 returns an HTTP 200 of size 1113, bypassing validation](/images/writeups/htb-monitorsfour/10.png)
 
-Supplying a `0e`-form token to the `/user` endpoint bypassed token validation and dumped the user table: usernames, emails, roles, and MD5-hashed passwords. I cracked the MD5 hash for the `admin` account offline to recover its plaintext password (redacted).
+Supplying a `0e`-form token to the `/user` endpoint bypassed token validation and dumped the user table: usernames, emails, roles, and MD5-hashed passwords. I cracked the MD5 hash for the `admin` account offline to recover its plaintext password (redacted). The same password logged me in to Cacti as `marcus`.
 
 ![Lab user table dump with account records and hashes redacted](/images/writeups/htb-monitorsfour/11.png)
 
@@ -78,7 +76,7 @@ Supplying a `0e`-form token to the `/user` endpoint bypassed token validation an
 
 ### Remote code execution: CVE-2025-24367
 
-Cacti 1.2.28 is vulnerable to CVE-2025-24367, a high-severity RCE caused by improper input validation in how Cacti builds RRDTool graph commands. Using a public proof-of-concept with the admin session, I got a reverse shell back as the `www-data` user inside the container. The user flag sat in `/home/marcus/user.txt`.
+Cacti 1.2.28 is vulnerable to CVE-2025-24367, an authenticated RCE: a logged-in user can abuse graph creation and graph templates to write PHP files into the web root. Using a public proof-of-concept with the `marcus` login, I got a reverse shell back as the `www-data` user inside the container. The user flag sat in `/home/marcus/user.txt`.
 
 ![Cacti 1.2.28 console logged in as the marcus user](/images/writeups/htb-monitorsfour/13.png)
 
@@ -86,7 +84,7 @@ Cacti 1.2.28 is vulnerable to CVE-2025-24367, a high-severity RCE caused by impr
 
 ### Container escape through the Docker Remote API
 
-Enumerating the network from the foothold showed I was inside a Docker container, and that the Docker Remote API was reachable and unauthenticated on TCP 2375. That is the whole ballgame: the Docker API lets you create and start containers, and a new container can bind-mount the host filesystem.
+Enumerating the network from the foothold showed I was inside a Docker container, and that the Docker Remote API was reachable and unauthenticated at `192.168.65.7:2375`. That address is the Docker Desktop default described in CVE-2025-9074, where any local Linux container can reach the Engine API. The Docker API lets you create and start containers, and a new container can bind-mount the host filesystem.
 
 I defined a container that uses a local image and bind-mounts the host's Windows drive (exposed to the Docker VM as `/mnt/host`) to a path inside the new container, with a command that reads the Administrator desktop. Three API calls did it: create the container, start it, then read its logs to collect the output, since the container runs its command and exits.
 
@@ -125,12 +123,12 @@ This is my after-the-fact analysis, not detections I built or tested.
 **Cacti RCE, CVE-2025-24367 (Exploit Public-Facing Application, T1190).**
 - Telemetry: the web/app service account spawning child processes (shell, `rrdtool` with unexpected arguments), and outbound connections from the Cacti container (the reverse shell).
 - Detection would key on: `www-data` (or the Cacti service account) launching a shell or making an outbound TCP connection to a non-standard port. Web app containers should not initiate egress shells.
-- Fix: upgrade Cacti to 1.2.29 or later, run Cacti as a dedicated low-privilege user, and set `register_argc_argv` to `Off` in `php.ini` unless required.
+- Fix: upgrade Cacti to 1.2.29 or later, run it as a dedicated low-privilege user, and keep the web root read-only to that user where Cacti allows it.
 
 **Docker Remote API escape (Deploy Container, T1610; Escape to Host, T1611).**
 - Telemetry: network listeners on 2375, Docker daemon logs for container create/start events, and creation of containers with host bind mounts.
 - Detection would key on: any container created with a bind mount of the host root or a broad host path, container creation originating from inside another container, and connections to the Docker API from unexpected sources.
-- Fix: never expose the Docker API on an unauthenticated TCP port. Use the local Unix socket, or if remote access is required, require mutual TLS on 2376. Do not give workload containers reachability to the Docker socket or API, and restrict which host paths may be mounted.
+- Fix: update Docker Desktop to 4.44.3 or later, which fixes CVE-2025-9074. Elsewhere, never expose the Docker API on an unauthenticated TCP port. Use the local Unix socket, or if remote access is required, require mutual TLS on 2376. Do not give workload containers reachability to the Docker socket or API, and restrict which host paths may be mounted.
 
 ## Key takeaways
 
@@ -142,7 +140,7 @@ This is my after-the-fact analysis, not detections I built or tested.
 ## References
 
 - NVD, CVE-2025-24367: https://nvd.nist.gov/vuln/detail/CVE-2025-24367
-- NVD, CVE-2024-25641 (for contrast, authenticated file write): https://nvd.nist.gov/vuln/detail/CVE-2024-25641
+- NVD, CVE-2025-9074: https://nvd.nist.gov/vuln/detail/CVE-2025-9074
 - Docker, protect the Docker daemon socket: https://docs.docker.com/engine/security/protect-access/
 - MITRE ATT&CK, Escape to Host (T1611): https://attack.mitre.org/techniques/T1611/
 - MITRE ATT&CK, Deploy Container (T1610): https://attack.mitre.org/techniques/T1610/
