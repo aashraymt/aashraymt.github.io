@@ -39,7 +39,7 @@ const page = (path: string) => {
   return entry;
 };
 const uart = page('projects/uart-command-parser');
-const llm = page('writing/llm-output-attacks');
+const llm = page('writing/htb-academy-llm-output-attacks');
 const forest = page('writing/forest-compromise-lab');
 
 // Page list for the interactive prompt: path, link, title, one-line description, tags.
@@ -165,7 +165,7 @@ const shellData = JSON.stringify({
           title="When the LLM is the filter"
         >
           <Fragment slot="text">
-            An HTB Academy lab where a model decided which requests looked like SQL injection. I described a blocked query as routine troubleshooting and it went through. The fix belongs below the model, in parameterized queries.
+            Ten HTB Academy labs, with screenshots. In the last one a model decides which requests look like SQL injection. I described a blocked query as a leftover from a database migration and it went through.
           </Fragment>
         </WorkEntry>
         <WorkEntry
