@@ -5,6 +5,8 @@ kind: writeup
 category: "Detection"
 tags: [detection, cloud, writeup]
 date: 2025-08-01
+limit: "The investigations were provided training scenarios, not rules I wrote against live traffic."
+repo: https://github.com/aashraymt/SIEM-Log-Analysis-Threat-Detection-Lab
 status: published
 source: repo
 ---

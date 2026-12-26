@@ -5,6 +5,8 @@ kind: project
 tags: [fuzzing, python, project]
 date: 2026-02-01
 order: 20
+limit: "The dictionary hit the bug in the first generation, so the evolutionary part was never really tested."
+repo: https://github.com/aashraymt/Evo-Fuzz
 status: published
 source: repo
 ---

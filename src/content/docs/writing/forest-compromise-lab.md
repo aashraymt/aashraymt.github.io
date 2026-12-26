@@ -5,6 +5,8 @@ kind: writeup
 category: "Active Directory"
 tags: [active-directory, red-team, detection, writeup]
 date: 2025-12-01
+limit: "The detections are my analysis of the chain. I have not built or tested them."
+repo: https://github.com/aashraymt/Red-Teaming-Simulation
 status: published
 source: repo
 ---

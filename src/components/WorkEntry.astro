@@ -1,0 +1,32 @@
+---
+// One project in a list: title, what happened, what it does not prove, and where the code is.
+// The "text" slot replaces the page description. The default slot sits between the text and the limit.
+import { entryHref, formatMonth, type DocEntry } from '../data/content';
+
+interface Props {
+  entry: DocEntry;
+  title?: string;
+}
+
+const { entry, title = entry.data.title } = Astro.props;
+const { description: text, date, limit, repo } = entry.data;
+---
+
+<li class="work">
+  <div class="row-head">
+    <a href={entryHref(entry.id)}>{title}</a>
+    <span>
+      {
+        repo && (
+          <a href={repo} rel="noopener" aria-label={`Repository for ${title}`}>
+            repo
+          </a>
+        )
+      }
+      {date && <time datetime={formatMonth(date)}>{formatMonth(date)}</time>}
+    </span>
+  </div>
+  <p><slot name="text">{text}</slot></p>
+  <slot />
+  {limit && <p class="work-limit">Limit: {limit}</p>}
+</li>

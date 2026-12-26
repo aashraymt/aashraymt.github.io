@@ -5,6 +5,7 @@ kind: project
 tags: [cloud, detection, azure, project]
 date: 2025-09-01
 order: 60
+repo: https://github.com/aashraymt/Azure-Sentinel-SIEM-Home-Lab
 status: published
 source: repo
 ---

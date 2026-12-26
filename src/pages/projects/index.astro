@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import WorkEntry from '../../components/WorkEntry.astro';
 import { entryHref, entryPath, formatMonth, inSection } from '../../data/content';
 
 const all = await getCollection('docs');
@@ -30,27 +31,16 @@ const rest = inSection(all, 'projects').filter((e) => !main.includes(e) && !earl
 <Base title="Projects" description="Things Aashray Tuladhar built or broke, with what each one does and does not prove.">
   <h1 class="page-title">Projects</h1>
   <p class="lede">
-    Things I built or broke on my own time and in class. Each page says how far it got and what it does not prove.
+    Things I built or broke on my own time and in class. A lab result is easy to oversell, so I list the limits too.
   </p>
 
-  <ul class="entries dated">
-    {
-      [...main, ...rest].map((entry) => (
-        <li>
-          {entry.data.date ? <time datetime={formatMonth(entry.data.date)}>{formatMonth(entry.data.date)}</time> : <span />}
-          <div>
-            <a href={entryHref(entry.id)}>{entry.data.title}</a>
-            <p>{entry.data.description}</p>
-          </div>
-        </li>
-      ))
-    }
+  <ul class="entries">
+    {[...main, ...rest].map((entry) => <WorkEntry entry={entry} />)}
   </ul>
 
   <h2 class="section-title">In progress</h2>
-  <ul class="entries dated">
+  <ul class="entries">
     <li id="riskrank">
-      <span>now</span>
       <div>
         <strong>RiskRank</strong>
         <p>
@@ -63,13 +53,13 @@ const rest = inSection(all, 'projects').filter((e) => !main.includes(e) && !earl
   </ul>
 
   <h2 class="section-title">Earlier labs</h2>
-  <ul class="entries dated">
+  <ul class="entries">
     {
       earlier.map((entry) => (
         <li>
-          {entry.data.date ? <time datetime={formatMonth(entry.data.date)}>{formatMonth(entry.data.date)}</time> : <span />}
-          <div>
+          <div class="row-head">
             <a href={entryHref(entry.id)}>{entry.data.title}</a>
+            {entry.data.date && <time datetime={formatMonth(entry.data.date)}>{formatMonth(entry.data.date)}</time>}
           </div>
         </li>
       ))

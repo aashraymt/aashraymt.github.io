@@ -4,6 +4,7 @@ description: "Across a set of HTB Academy labs, I used a chat assistant's own ou
 kind: writeup
 category: "AI security"
 tags: [llm, ai, guardrails, writeup]
+limit: "A training lab with one guardrail, not a production system."
 status: published
 source: repo
 ---

@@ -13,7 +13,7 @@ A working Active Directory domain built from scratch in VirtualBox: a Windows Se
 
 ## Why I built it
 
-I kept reading about AD attacks (Kerberos, lateral movement, domain trusts) without having a domain of my own to try them against or even to break. Before I could attack one, I wanted to stand one up and understand the moving parts: what the domain controller actually serves, how a client finds it, and how enterprises provision users at scale instead of by hand. This lab is the foundation the [Red Team Simulation Lab](/writing/forest-compromise-lab/) builds on.
+I kept reading about AD attacks (Kerberos, lateral movement, domain trusts) without having a domain of my own to try them against or even to break. Before I could attack one, I wanted to stand one up and understand the moving parts: what the domain controller actually serves, how a client finds it, and how enterprises provision users at scale instead of by hand. The [forest compromise lab](/writing/forest-compromise-lab/) came a few months later.
 
 ## What I built
 

@@ -2,29 +2,45 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import EntryList from '../components/EntryList.astro';
+import WorkEntry from '../components/WorkEntry.astro';
 import { site, primaryNav, profileLinks } from '../data/site';
 import { entryHref, entryPath, inSection, isRoutable } from '../data/content';
 
 const allDocs = await getCollection('docs');
-const recent = inSection(allDocs, 'writing').slice(0, 7);
+const recent = inSection(allDocs, 'writing').slice(0, 5);
 
-const selected = [
+const experience = [
   {
-    title: 'Forest compromise lab',
-    text: 'Web foothold to parent domain controller, and what a defender could see at each step.',
-    href: '/writing/forest-compromise-lab/',
+    role: 'IT Security Intern',
+    company: 'Vertiv',
+    href: '/about/#vertiv',
+    dates: 'May to Aug 2026',
+    text: 'Detection engineering in Google SecOps. Tuned an encoded-PowerShell rule from <b>about 1,265 alerts a day to about 7</b> by isolating legitimate IT automation.',
   },
   {
-    title: 'Fuzzing and Exploiting a UART Command Parser',
-    text: 'Four planted bugs in a C firmware parser, one turned into a shell, all fixed and fuzzed again.',
-    href: '/projects/uart-command-parser/',
+    role: 'Cybersecurity Intern',
+    company: 'IDamta',
+    href: '/about/#idamta',
+    dates: 'Jan to Apr 2026',
+    text: 'Identity and access management. Configured and tested <b>Okta SSO with OAuth 2.0 and SAML</b> federation across enterprise applications.',
   },
   {
-    title: 'When the LLM is the filter',
-    text: 'Getting SQL injection past a model that was supposed to block it.',
-    href: '/writing/llm-output-attacks/',
+    role: 'Application Security Intern',
+    company: 'Eminence Ways',
+    href: '/about/#eminence-ways',
+    dates: 'Jan to Apr 2025',
+    text: 'Web and Android testing. Found <b>20+ vulnerabilities (3 Critical, 7 High)</b> and built a recon pipeline that ran across 500+ hosts.',
   },
 ];
+
+const page = (path: string) => {
+  const entry = allDocs.find((e) => isRoutable(e) && entryPath(e.id) === path);
+  if (!entry) throw new Error(`home page: no published page at ${path}`);
+  return entry;
+};
+const uart = page('projects/uart-command-parser');
+const llm = page('writing/llm-output-attacks');
+const forest = page('writing/forest-compromise-lab');
 
 // Page list for the interactive prompt: path, link, title, one-line description, tags.
 const files = [
@@ -56,8 +72,8 @@ const shellData = JSON.stringify({
         writing the detection that catches it.
       </p>
       <p>
-        In summer 2026 I wrote and tuned <span class="nowrap">YARA-L</span> detections in Google SecOps at <a href="/about/#vertiv">Vertiv</a>. I'm open
-        to full-time roles starting Summer 2027.
+        I'm open to full-time roles starting Summer 2027 in detection engineering, offensive security, application
+        security, and AI security. I'm based in Cincinnati, OH and open to relocation.
       </p>
       <ul class="inline-links">
         {
@@ -93,24 +109,107 @@ const shellData = JSON.stringify({
       <script type="application/json" id="term-data" set:html={shellData} />
     </section>
 
-    <section aria-labelledby="selected">
-      <h2 class="section-title" id="selected">Selected work</h2>
+    <section aria-labelledby="experience">
+      <h2 class="section-title" id="experience">Experience</h2>
       <ul class="entries">
         {
-          selected.map((item) => (
+          experience.map((job) => (
             <li>
-              <div>
-                <a href={item.href}>{item.title}</a>
-                <p>{item.text}</p>
+              <div class="row-head">
+                <a href={job.href}>
+                  {job.role}, {job.company}
+                </a>
+                <span>{job.dates}</span>
               </div>
+              <p set:html={job.text} />
             </li>
           ))
         }
+        <li>
+          <div class="row-head">
+            <a href="/about/#education">B.S. Cybersecurity, University of Cincinnati</a>
+            <span>May 2027</span>
+          </div>
+          <p>
+            <b>GPA 3.78/4.00.</b> <a href="/about/#certifications">Certified</a>: CompTIA Security+, Certified AppSec Practitioner,
+            Certified API Red Team Analyst, and others with verify links.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="selected">
+      <h2 class="section-title" id="selected">Selected work</h2>
+      <ul class="entries">
+        <WorkEntry
+          entry={uart}
+        >
+          <Fragment slot="text">
+            I planted four memory bugs in a C firmware parser and ran two fuzzers at it with the same seeds. They disagreed. I turned one bug into a shell, fixed all four, and ran the same 60-second campaign again: <b>24 unique crashes before, 0 after</b>.
+          </Fragment>
+          <table class="mini">
+            <caption class="sr-only">Which fuzzer found which bug</caption>
+            <thead>
+              <tr><th scope="col">Bug</th><th scope="col">libFuzzer</th><th scope="col">AFL++</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Stack overflow</th><td class="miss">stalled</td><td>found</td></tr>
+              <tr><th scope="row">Integer into heap overflow</th><td>found</td><td>found</td></tr>
+              <tr><th scope="row">Off by one</th><td>found</td><td>found</td></tr>
+              <tr><th scope="row">Format string</th><td>found</td><td>found</td></tr>
+              <tr><th scope="row">One I did not plant</th><td class="miss">not seen</td><td>found</td></tr>
+            </tbody>
+          </table>
+        </WorkEntry>
+        <WorkEntry
+          entry={llm}
+          title="When the LLM is the filter"
+        >
+          <Fragment slot="text">
+            An HTB Academy lab where a model decided which requests looked like SQL injection. I described a blocked query as routine troubleshooting and it went through. The fix belongs below the model, in parameterized queries.
+          </Fragment>
+        </WorkEntry>
+        <WorkEntry
+          entry={forest}
+          title="Forest compromise lab"
+        >
+          <Fragment slot="text">
+            From command injection on a web server to the parent domain controller: a Ligolo-ng pivot, credential spraying, and a Golden Ticket. Each stage lists the telemetry a defender would have.
+          </Fragment>
+        </WorkEntry>
+      </ul>
+      <p class="more"><a href="/projects/">All projects</a></p>
+    </section>
+
+    <section aria-labelledby="how">
+      <h2 class="section-title" id="how">How I work</h2>
+      <ul class="entries">
+        <li>
+          <strong>Run the attack before writing the rule</strong>
+          <p>
+            For a named pipe impersonation detection at Vertiv, I ran the technique on an isolated Windows host, built the
+            logic from what Defender for Endpoint recorded, and baselined it against production.
+          </p>
+        </li>
+        <li>
+          <strong>Check that the logs are arriving</strong>
+          <p>
+            A rule on a dead log source never fires, and nobody notices. I built a health dashboard over a 4 TB/day pipeline,
+            and it exposed silent collection failures in 6 log sources.
+          </p>
+        </li>
+        <li>
+          <strong>Look under the headline number</strong>
+          <p>
+            My <a href="/projects/ml-for-security/#network-anomaly-detection">network anomaly model</a> scores 99.49% and
+            still misses about three of every four privilege attacks in the test split. The page says so.
+          </p>
+        </li>
       </ul>
     </section>
 
     <section aria-labelledby="writing" data-pagefind-ignore>
-      <h2 class="section-title" id="writing">Writing</h2>
+      <h2 class="section-title" id="writing">Recent writing</h2>
       <EntryList entries={recent} />
       <p class="more"><a href="/writing/">All writing</a></p>
     </section>

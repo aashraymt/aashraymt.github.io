@@ -1,10 +1,12 @@
 ---
 title: "Fuzzing and Exploiting a UART Command Parser"
-description: "Four bugs planted in a small C firmware parser, fuzzed blind with libFuzzer and AFL++, one turned into a shell, then fixed and proven fixed with a fresh 60-second campaign."
+description: "Four bugs planted in a small C firmware parser, fuzzed blind with libFuzzer and AFL++, one turned into a shell, then all fixed and fuzzed again for 60 seconds with 0 crashes."
 kind: project
 tags: [fuzzing, binary, exploitation, firmware, project]
 date: 2026-11-24
 order: 10
+limit: "It runs on x86 Linux, not a microcontroller, and ASLR was off for the exploit."
+repo: https://github.com/aashraymt/vuln-firmware-lab
 status: published
 source: repo
 ---

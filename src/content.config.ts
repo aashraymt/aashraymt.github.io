@@ -14,6 +14,8 @@ const docs = defineCollection({
     tags: z.array(z.string()).default([]),
     date: z.coerce.date().optional(),      // shown and used for feed sorting when present
     order: z.number().default(100),        // order inside its sidebar group
+    limit: z.string().optional(),          // what the work does not prove, shown in project lists
+    repo: z.string().url().optional(),     // public code, shown in project lists
     status: z.enum(['published', 'in-progress']).default('published'),
     source: z.enum(['repo', 'notion']).default('repo'),
   }),

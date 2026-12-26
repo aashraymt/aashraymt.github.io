@@ -352,6 +352,80 @@ main:focus {
   column-gap: 0.75rem;
 }
 
+/* Title on the left, date on the right. */
+.row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+}
+
+.row-head > span,
+.row-head time {
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.row-head > span {
+  display: flex;
+  gap: 1.25ch;
+}
+
+/* The few facts a skimming reader should catch. */
+.entries b {
+  font-weight: 550;
+  color: var(--heading);
+}
+
+.entries > .work {
+  padding-block: 0.7rem;
+}
+
+.entries .work-limit {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+}
+
+.entries .mini {
+  width: auto;
+  margin-block: 0.75rem;
+  border-collapse: collapse;
+}
+
+.entries .mini :is(th, td) {
+  padding: 0.25rem 2rem 0.25rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.entries .mini thead th {
+  color: var(--muted);
+}
+
+.entries .mini .miss {
+  color: var(--accent);
+}
+
+@media (max-width: 34rem) {
+  .entries .mini {
+    width: 100%;
+  }
+
+  .entries .mini :is(th, td) {
+    padding-right: 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
 .entry-topic {
   font-size: 0.8125rem;
   color: var(--muted);
