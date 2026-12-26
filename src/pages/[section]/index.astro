@@ -1,0 +1,23 @@
+---
+// List page for a section in `optionalSections`. It is only generated once the section has a published page.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { optionalSections } from '../../data/site';
+import { inSection } from '../../data/content';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('docs');
+  return optionalSections
+    .map((section) => ({ params: { section: section.folder }, props: { section, entries: inSection(entries, section.folder) } }))
+    .filter(({ props }) => props.entries.length > 0);
+}
+
+const { section, entries } = Astro.props;
+---
+
+<Base title={section.title} description={section.description}>
+  <h1 class="page-title">{section.title}</h1>
+  <p class="lede">{section.description}</p>
+  <EntryList entries={entries} detailed />
+</Base>

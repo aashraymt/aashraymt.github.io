@@ -2,7 +2,7 @@
 // embedded at build time; nothing typed here is sent anywhere. All output is
 // written with textContent, so typed text is never treated as HTML.
 type ShellFile = { p: string; h: string; t: string; d: string; g: string[] };
-type ShellData = { handle: string; files: ShellFile[]; links: { label: string; href: string }[] };
+type ShellData = { handle: string; whoami: string[]; files: ShellFile[]; links: { label: string; href: string }[] };
 
 const dataEl = document.getElementById('term-data');
 const form = document.getElementById('term-form') as HTMLFormElement | null;
@@ -150,8 +150,9 @@ if (dataEl && form && input && log && ps1) {
       if (hits.length > 12) print(`and ${hits.length - 12} more. The / key opens full search.`, 'term-out term-dim');
     },
     whoami() {
-      print(document.querySelector('.term h1')?.textContent ?? '', 'term-out term-title-line');
-      print(document.querySelector('.term .headline')?.textContent ?? '');
+      const [name, headline] = data.whoami;
+      print(name, 'term-out term-title-line');
+      print(headline);
     },
     links() {
       for (const l of data.links) printLink(l.label, l.href);
@@ -239,7 +240,7 @@ if (dataEl && form && input && log && ps1) {
   });
 
   // Clicking empty space in the terminal puts the caret in the prompt.
-  document.querySelector('.term-body')?.addEventListener('click', (event) => {
+  document.querySelector('.term')?.addEventListener('click', (event) => {
     if ((event.target as HTMLElement).closest('a')) return;
     if (window.getSelection()?.toString()) return;
     input.focus({ preventScroll: true });

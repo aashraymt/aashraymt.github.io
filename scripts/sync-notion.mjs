@@ -33,20 +33,10 @@ const STAGING = join(ROOT, '.astro');
 
 // Section select option -> frontmatter kind and content folder.
 const SECTIONS = {
-  Post: { kind: 'post', folder: 'posts' },
+  Post: { kind: 'post', folder: 'writing' },
   Note: { kind: 'note', folder: 'notes' },
   Project: { kind: 'project', folder: 'projects' },
-  Writeup: { kind: 'writeup', folder: 'posts' }, // real folder comes from Category
-};
-
-// Category select option (lowercased) -> existing folder under writeups/.
-const WRITEUP_FOLDERS = {
-  'web & api security': 'web-and-api-security',
-  'active directory': 'active-directory',
-  'ai & llm security': 'ai-llm-security',
-  'ai / llm security': 'ai-llm-security',
-  'detection engineering': 'detection-engineering',
-  'binary & firmware': 'binary-and-firmware',
+  Writeup: { kind: 'writeup', folder: 'writing' },
 };
 
 // Notion callout color prefix -> SPEC callout variant. Anything else is "info".
@@ -198,14 +188,12 @@ function readRow(page) {
   const sectionName = props.Section?.select?.name;
   const section = Object.hasOwn(SECTIONS, sectionName) ? SECTIONS[sectionName] : SECTIONS.Post;
   const category = props.Category?.select?.name;
-  const categoryKey = category?.toLowerCase();
-  const writeupFolder = Object.hasOwn(WRITEUP_FOLDERS, categoryKey) ? WRITEUP_FOLDERS[categoryKey] : undefined;
   return {
     title,
     // slugify also strips slashes and dots, so a slug can never escape its folder.
     slug: slugify(plain(props.Slug?.rich_text) || title).slice(0, 160) || shortDigest(page.id),
     kind: section.kind,
-    folder: section.kind === 'writeup' && writeupFolder ? `writeups/${writeupFolder}` : section.folder,
+    folder: section.folder,
     category,
     tags: (props.Tags?.multi_select ?? []).map((tag) => tag.name.trim().toLowerCase()),
     summary: plain(props.Summary?.rich_text),

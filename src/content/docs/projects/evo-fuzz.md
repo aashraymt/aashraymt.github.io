@@ -3,7 +3,10 @@ title: "Evo-Fuzz"
 description: "An evolutionary fuzzer I wrote in Python (Feb 2026) to learn how fuzzers work on the inside. It found a crash that I planted myself in my own .NET 8 web API."
 kind: project
 tags: [fuzzing, python, project]
+date: 2026-02-01
 order: 20
+limit: "The dictionary hit the bug in the first generation, so the evolutionary part was never really tested."
+repo: https://github.com/aashraymt/Evo-Fuzz
 status: published
 source: repo
 ---

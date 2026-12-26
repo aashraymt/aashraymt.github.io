@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WorkEntry from '../../components/WorkEntry.astro';
+import { entryHref, entryPath, formatMonth, isoMonth, inSection } from '../../data/content';
+
+const all = await getCollection('docs');
+const entries = [...inSection(all, 'projects'), ...inSection(all, 'writing')];
+const pick = (path: string) => {
+  const entry = entries.find((e) => entryPath(e.id) === path);
+  if (!entry) throw new Error(`projects page: no published page at ${path}`);
+  return entry;
+};
+
+const main = [
+  'projects/uart-command-parser',
+  'projects/evo-fuzz',
+  'writing/forest-compromise-lab',
+  'projects/peas-hunter',
+  'writing/multi-cloud-log-pipeline',
+].map(pick);
+const earlier = [
+  'projects/ml-for-security',
+  'projects/azure-sentinel-honeypot-lab',
+  'projects/active-directory-home-lab',
+].map(pick);
+// Anything else in projects/ (for example a page published from Notion) is listed after the picks above.
+const rest = inSection(all, 'projects').filter((e) => !main.includes(e) && !earlier.includes(e));
+---
+
+<Base title="Projects" description="Things Aashray Tuladhar built or broke, with what each one does and does not prove.">
+  <h1 class="page-title">Projects</h1>
+  <p class="lede">
+    Things I built or broke on my own time and in class. A lab result is easy to oversell, so I list the limits too.
+  </p>
+
+  <ul class="entries">
+    {[...main, ...rest].map((entry) => <WorkEntry entry={entry} />)}
+  </ul>
+
+  <h2 class="section-title">In progress</h2>
+  <ul class="entries">
+    <li id="riskrank">
+      <div>
+        <strong>RiskRank</strong>
+        <p>
+          My team's senior design project at the University of Cincinnati. It ranks vulnerabilities by combining CVSS (how
+          severe), EPSS (how likely to be exploited), and the CISA KEV catalog (already exploited). The repository is
+          private while we work on it.
+        </p>
+      </div>
+    </li>
+  </ul>
+
+  <h2 class="section-title">Earlier labs</h2>
+  <ul class="entries">
+    {
+      earlier.map((entry) => (
+        <li>
+          <div class="row-head">
+            <a href={entryHref(entry.id)}>{entry.data.title}</a>
+            {entry.data.date && <time datetime={isoMonth(entry.data.date)}>{formatMonth(entry.data.date)}</time>}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

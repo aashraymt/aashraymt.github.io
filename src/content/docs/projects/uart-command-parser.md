@@ -1,11 +1,12 @@
 ---
 title: "Fuzzing and Exploiting a UART Command Parser"
-description: "Four bugs planted in a small C firmware parser, fuzzed blind with libFuzzer and AFL++, one turned into a shell, then fixed and proven fixed with a fresh 60-second campaign."
+description: "Four bugs planted in a small C firmware parser, fuzzed blind with libFuzzer and AFL++, one turned into a shell, then all fixed and fuzzed again for 60 seconds with 0 crashes."
 kind: project
-category: "Binary & Firmware"
 tags: [fuzzing, binary, exploitation, firmware, project]
 date: 2026-11-24
 order: 10
+limit: "It runs on x86 Linux, not a microcontroller, and ASLR was off for the exploit."
+repo: https://github.com/aashraymt/vuln-firmware-lab
 status: published
 source: repo
 ---
@@ -16,7 +17,7 @@ This is a deliberately vulnerable training target I built and only run on my own
 
 </div>
 
-Coverage guidance is great at finding bugs hidden behind branches and surprisingly bad at finding bugs hidden behind length. I found that out by planting four bugs in a small C firmware parser and watching two fuzzers disagree about them.
+I planted four bugs in a small C firmware parser and ran two fuzzers at it. One of them never triggered the stack overflow, and working out why became the most useful part of the project.
 
 Repo: [github.com/aashraymt/vuln-firmware-lab](https://github.com/aashraymt/vuln-firmware-lab)
 
@@ -66,25 +67,24 @@ One codebase compiles into six variants: libFuzzer, AFL++, an ASan reproducer, a
 
 ## The result worth remembering
 
-Same `fw_feed()` entry point, same seeds, same dictionary. The only variable is the search strategy.
+I ran 10 trials of 10 minutes per fuzzer, with the same compiler, sanitizers, seeds, and dictionary. The table counts the trials in which each bug's trigger condition was met.
 
-| Bug | libFuzzer | AFL++ |
+| Bug | libFuzzer (fork mode) | AFL++ |
 | --- | --- | --- |
-| 1, stack overflow | stalled | found |
-| 2, integer into heap overflow | found | found |
-| 3, off by one | found | found |
-| 4, format string | found | found |
-| bonus, UBSan "left shift of negative value" in the hex decoder | not seen | found |
+| 1, stack overflow | 0 of 10 | 10 of 10 |
+| 2, integer into heap overflow | 10 of 10 | 10 of 10 |
+| 3, off by one | 10 of 10 | 10 of 10 |
+| 4, format string | 10 of 10 | 10 of 10 |
 
-The bonus row is a bug I did not plant. AFL++ fed non-hex input to my hex decoder and tripped undefined behavior I had never noticed.
+Both fuzzers also hit a bug I did not plant: non-hex input to my hex decoder shifts a negative value left, which is undefined behavior that UBSan reports.
 
 <div class="callout info">
 
-Why did libFuzzer stall on bug 1? Reaching `cmd_auth` only needs `AUTH x`. Growing the argument from 6 bytes toward 64 adds no new coverage until it actually overflows, so coverage guidance has no gradient to climb. AFL++ havoc and splice stages grow length regardless of coverage.
+Why did libFuzzer miss bug 1 on this target? It limits how long its inputs can get, and raises that limit only after a long run with no new coverage. In fork mode every job starts the count again, and here jobs crashed long before reaching it. With that rule turned off (`-len_control=0`), libFuzzer triggered bug 1 in 4 of 4 trials.
 
 </div>
 
-On the vulnerable build AFL++ saved 24 unique crashes in 60 seconds. One saved crash file is literally `AUTH AAAA...`, the fuzzer rediscovering bug 1 on its own. My takeaway: coverage guidance is strong for branch-structured logic and weak for size-structured bugs. Running both over one harness is not redundancy; they cover each other's blind spots. The longer version of this comparison is in [libFuzzer vs AFL++ on the same parser](/writeups/binary-and-firmware/fuzzing-uart-parser/).
+The full method, the other ablations, and the limits are in [libFuzzer vs AFL++ on the same parser](/writing/fuzzing-uart-parser/).
 
 ## Turning one bug into a shell
 
@@ -152,10 +152,7 @@ Every result here reproduces from a clean checkout. The commands are in the repo
 - The heap-staged NX bypass is a plan, not a result.
 - Crash counts vary from run to run. "24" is what I saw, not a constant.
 - Zero crashes in 60 seconds is evidence, not proof. A longer campaign might find something I missed.
-
-And the honest one about the fuzzing result: you could say "run both fuzzers" is the least surprising lesson possible, and you would not be entirely wrong. What I find more interesting is why libFuzzer stalled, because it points at the fitness signal and not at the tool.
-
-I am not sure how general the libFuzzer result is. It is one bug, one harness, and one short comparison. Maybe a length-aware fitness function closes the gap; maybe it just moves it somewhere else. This lab is now the benchmark I will test that on.
+- The fuzzer comparison covers one small target, one build, and 10-minute trials. It is not a general claim about either fuzzer.
 
 ## What I would do next
 

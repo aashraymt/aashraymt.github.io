@@ -1,0 +1,33 @@
+---
+// A plain list of pages: month on the left, title on the right, description when asked for.
+import { entryHref, formatMonth, isoMonth, topicOf, type DocEntry } from '../data/content';
+
+interface Props {
+  entries: DocEntry[];
+  detailed?: boolean;
+  dated?: boolean;
+}
+
+const { entries, detailed = false, dated = true } = Astro.props;
+---
+
+<ul class:list={['entries', { dated }]}>
+  {
+    entries.map((entry) => {
+      const { title, description, date } = entry.data;
+      const topic = topicOf(entry);
+      return (
+        <li data-topic={topic?.slug}>
+          {dated && (date ? <time datetime={isoMonth(date)}>{formatMonth(date)}</time> : <span />)}
+          <div>
+            <div class="entry-head">
+              <a href={entryHref(entry.id)}>{title}</a>
+              {detailed && topic && <span class="entry-topic">{topic.label}</span>}
+            </div>
+            {detailed && description && <p>{description}</p>}
+          </div>
+        </li>
+      );
+    })
+  }
+</ul>

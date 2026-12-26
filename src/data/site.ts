@@ -1,53 +1,36 @@
-// Site-wide constants. Facts about the person come from ../gitbook-drafts/README.md only.
+// Site-wide constants.
 
 export const site = {
   title: 'Aashray Tuladhar',
   handle: 'aashray@uc',
   tagline: 'Detection engineering and offensive security',
-  headline:
-    'Detection engineering and offensive security. B.S. Cybersecurity, University of Cincinnati, class of 2027.',
-  status:
-    'Open to full-time roles starting Summer 2027: detection and SecOps engineering, red team and offensive security, application security, AI security.',
+  headline: 'Cybersecurity student at the University of Cincinnati, class of 2027.',
   description:
-    'Security portfolio and notes by Aashray Tuladhar: detection engineering, offensive security, application security, and AI security. Open to full-time roles starting Summer 2027.',
-  // Assumed from the GitHub Pages URL in SPEC.md. Change it if the repository has another name.
+    'Security writing and projects by Aashray Tuladhar: detection engineering, offensive security, application security, and AI security. Open to full-time roles starting Summer 2027.',
   repo: 'https://github.com/aashraymt/aashraymt.github.io',
 };
 
-export interface ProfileLink {
-  key: string;
-  label: string;
-  note: string;
-  href: string;
-}
-
-export const profileLinks: ProfileLink[] = [
-  {
-    key: 'linkedin',
-    label: 'LinkedIn',
-    note: 'Best way to reach me',
-    href: 'https://www.linkedin.com/in/aashray-tuladhar/',
-  },
-  { key: 'github', label: 'GitHub', note: 'Project code', href: 'https://github.com/aashraymt' },
-  {
-    key: 'hackthebox',
-    label: 'Hack The Box',
-    note: 'Hacker rank, 14 machines rooted',
-    href: 'https://app.hackthebox.com/profile/1772828',
-  },
+export const profileLinks = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/aashray-tuladhar/' },
+  { label: 'GitHub', href: 'https://github.com/aashraymt' },
+  { label: 'Hack The Box', href: 'https://app.hackthebox.com/profile/1772828' },
 ];
 
-export interface PrimaryLink {
-  label: string;
-  href: string;
-}
+export const primaryNav = [
+  { label: 'Writing', href: '/writing/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'About', href: '/about/' },
+];
 
-// Header links, written as paths.
-export const primaryNav: PrimaryLink[] = [
-  { label: './projects', href: '/projects/' },
-  { label: './writeups', href: '/writeups/' },
-  { label: './notes', href: '/notes/' },
-  { label: './experience', href: '/experience/' },
-  { label: './certs', href: '/certifications/' },
-  { label: './contact', href: '/contact/' },
+// Sections that stay invisible until they have a page. Put the first Markdown
+// file in src/content/docs/<folder>/ and the menu link and list page appear.
+export const optionalSections = [
+  {
+    folder: 'research',
+    label: 'Research',
+    title: 'Research and disclosure',
+    description: 'Public advisories and CVEs, with who wrote the fix.',
+  },
+  { folder: 'open-source', label: 'Open source', title: 'Open source', description: 'Contributions to public projects.' },
+  { folder: 'talks', label: 'Talks', title: 'Talks', description: 'Talks and workshops, with slides where I have them.' },
 ];

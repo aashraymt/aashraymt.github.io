@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryList from '../../components/EntryList.astro';
+import { inSection } from '../../data/content';
+
+const notes = inSection(await getCollection('docs'), 'notes');
+---
+
+<Base title="Reference notes" description="Study notes on API security, LLM guardrails, Kerberos, and regex.">
+  <h1 class="page-title">Reference notes</h1>
+  <p class="lede">
+    Study notes and concept references, not original work. Writing something down is how I find out whether I understand
+    it.
+  </p>
+  <EntryList entries={notes} detailed dated={false} />
+</Base>
