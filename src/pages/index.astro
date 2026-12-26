@@ -69,12 +69,12 @@ const shellData = JSON.stringify({
       <h1>{site.title}</h1>
       <p class="role">Detection engineering and offensive security</p>
       <p>
-        I'm a cybersecurity student at the University of Cincinnati, class of 2027. I like breaking things and then
-        writing the detection that catches it.
+        I'm a cybersecurity student at the University of Cincinnati. I like breaking things and then writing the
+        detection that catches it.
       </p>
       <p>
-        I'm open to full-time roles starting Summer 2027 in detection engineering, offensive security, application
-        security, and AI security. I'm based in Cincinnati, OH and open to relocation.
+        I'm open to full-time roles from Summer 2027 in detection, offensive, application, or AI security. Based in
+        Cincinnati, OH and open to relocation.
       </p>
       <ul class="inline-links">
         {
@@ -86,7 +86,6 @@ const shellData = JSON.stringify({
             </li>
           ))
         }
-        <li><a href="/rss.xml">RSS</a></li>
       </ul>
     </section>
 
@@ -211,7 +210,7 @@ const shellData = JSON.stringify({
     <section aria-labelledby="writing" data-pagefind-ignore>
       <h2 class="section-title" id="writing">Recent writing</h2>
       <EntryList entries={recent} />
-      <p class="more"><a href="/writing/">All writing</a></p>
+      <p class="more inline-links"><a href="/writing/">All writing</a> <a href="/rss.xml">RSS</a></p>
     </section>
   </div>
 </Base>

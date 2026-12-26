@@ -447,7 +447,8 @@ main:focus {
   white-space: nowrap;
 }
 
-.more {
+.more,
+.more.inline-links {
   margin-top: 1.25rem;
 }
 
