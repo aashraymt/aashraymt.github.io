@@ -13,7 +13,7 @@ source: repo
 
 <div class="callout info">
 
-TL;DR: This is a red team lab I ran in an isolated environment between Sep and Dec 2025. It chains a public-facing web compromise into an internal pivot with Ligolo-ng, credential spraying and LSA secret extraction across the internal network, and a KRBTGT Golden Ticket to jump from a child domain controller to the parent and compromise the whole forest.
+TL;DR: This is a red team lab I built and ran in an isolated environment between Sep and Dec 2025. It chains a public-facing web compromise into an internal pivot with Ligolo-ng, credential spraying and LSA secret extraction across the internal network, and a KRBTGT Golden Ticket to jump from a child domain controller to the parent and compromise the whole forest.
 
 </div>
 
@@ -21,7 +21,7 @@ TL;DR: This is a red team lab I ran in an isolated environment between Sep and D
 |---|---|
 | Category | Active Directory, red team |
 | Difficulty | Lab |
-| Platform | Isolated lab |
+| Platform | Isolated lab I built |
 | Date | Sep 2025 to Dec 2025 |
 | Tools | Kali, Nmap, Burp Suite, Ligolo-ng, CrackMapExec, Impacket (secretsdump, ticketer, getST, psexec, lookupsid), SQLite3, Firefox artifact analysis |
 | Mapping | Exploit Public-Facing Application (T1190), Command and Scripting Interpreter (T1059), Remote Services: SSH (T1021.004), Credentials from Web Browsers (T1555.003), Protocol Tunneling (T1572), Password Spraying (T1110.003), OS Credential Dumping: LSA Secrets (T1003.004), Steal or Forge Kerberos Tickets: Golden Ticket (T1558.001) |
@@ -30,7 +30,7 @@ TL;DR: This is a red team lab I ran in an isolated environment between Sep and D
 
 Most of my practice before this was single machines. Real intrusions are chains: a web bug gets a foothold, the foothold gives credentials, the credentials open the internal network. I wanted to run a whole chain once, across a network boundary and a domain trust, so I understood how each step sets up the next one.
 
-The path follows the external-to-forest chain taught in CyberWarFare Labs' Certified Red Team Analyst course. Everything ran in an isolated lab, and this page keeps to technique and reasoning. Hashes, tickets, and passwords are left out on purpose.
+I built the lab myself. The attack path follows the external-to-forest chain taught in CyberWarFare Labs' Certified Red Team Analyst course. Everything ran in an isolated lab, and this page keeps to technique and reasoning. Hashes, tickets, and passwords are left out on purpose.
 
 There are three zones: an external Linux web server, an internal network reachable only through that host, and an Active Directory forest with a child domain and a parent domain.
 
