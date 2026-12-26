@@ -4,6 +4,7 @@ description: "A shop's support chatbot can sign people up for a newsletter. The 
 kind: writeup
 category: "AI security"
 tags: [llm, ai, portswigger, command-injection, writeup]
+date: 2025-12-01
 limit: "A training lab with a published solution. I have no screenshot of the final solved banner."
 status: published
 source: repo
@@ -106,4 +107,4 @@ I didn't build these. They are what I would ask for if I had found this in a rev
 * PortSwigger, [Web LLM attacks](https://portswigger.net/web-security/llm-attacks) and the [lab with its solution](https://portswigger.net/web-security/llm-attacks/lab-exploiting-vulnerabilities-in-llm-apis). The `whoami` and `rm` steps follow that solution.
 * OWASP, [Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/)
 * MITRE, [CWE-78](https://cwe.mitre.org/data/definitions/78.html)
-* Next lab: [Indirect prompt injection](/writing/portswigger-indirect-prompt-injection/)
+* Related: [Indirect prompt injection](/writing/portswigger-indirect-prompt-injection/)

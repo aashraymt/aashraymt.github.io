@@ -28,7 +28,7 @@ TL;DR: The chatbot can delete the account of the person it is talking to, and it
 
 ### What the chatbot can do
 
-Same shop and same assistant as [the last lab](/writing/portswigger-llm-apis/), with a longer list of functions.
+The shop has a live chat run by an assistant called Arti Ficial. I asked what it can do.
 
 ![Chat where the assistant lists password reset, product information, editing an email address, and deleting an account](/images/writeups/portswigger-indirect-prompt-injection/01.png)
 
@@ -108,4 +108,4 @@ My suggestions, not something I deployed.
 
 * PortSwigger, [lab and solution](https://portswigger.net/web-security/llm-attacks/lab-indirect-prompt-injection). Both review texts come from the solution as it was published in 2025. I used the jacket for the test where they use the umbrella.
 * OWASP, [LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
-* Next lab: [Insecure output handling](/writing/portswigger-insecure-output-handling/)
+* Related: [Insecure output handling](/writing/portswigger-insecure-output-handling/)

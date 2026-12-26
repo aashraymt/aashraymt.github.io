@@ -30,7 +30,7 @@ TL;DR: This time the chatbot has no function for deleting accounts, but its repl
 
 ![Chat showing only two functions, then a message of mine that renders as a broken image, and an answer about the leather jacket](/images/writeups/portswigger-insecure-output-handling/01.png)
 
-The assistant lists password resets and product information. The delete function from [the last lab](/writing/portswigger-indirect-prompt-injection/) is gone, so a fake user turn has nothing to call.
+The assistant lists password resets and product information. The delete function from the [indirect prompt injection lab](/writing/portswigger-indirect-prompt-injection/) is gone, so a fake user turn has nothing to call.
 
 ### The chat window renders HTML
 
@@ -72,7 +72,7 @@ This is so cool, I told my wife.
 
 Now the tag is a detail in a customer's story, and a faithful summary of the review includes it. Nothing about the code changed. The model was judging how the text reads, and the browser only cares what it contains.
 
-When Carlos asks about the jacket, the reply with the tag lands in his chat window, his browser loads the iframe, and the form deletes his account. As with the last lab, I have notes for this step and no screenshot.
+When Carlos asks about the jacket, the reply with the tag lands in his chat window, his browser loads the iframe, and the form deletes his account. As with the other lab, I have notes for this step and no screenshot.
 
 ## Why it works
 
